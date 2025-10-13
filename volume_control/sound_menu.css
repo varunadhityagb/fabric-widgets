@@ -1,0 +1,192 @@
+/* Main Window Styling */
+window {
+    background: rgba(27, 27, 27, 0.85);
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Main Container */
+box {
+    background: transparent;
+}
+
+/* Sound Header Section */
+box.sound-header {
+    padding: 14px 16px 10px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Sound Header Label */
+label.sound-header-label {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: "SF Pro Text", "Segoe UI", sans-serif;
+}
+
+/* Device Name */
+label.device-name {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 12px;
+    font-weight: 400;
+    padding: 4px 16px 12px 16px;
+}
+
+/* Control Section */
+box.control-section {
+    padding: 16px;
+    margin: 8px 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+}
+
+/* Section Icon */
+image.section-icon {
+    opacity: 0.8;
+    color: #ffffff;
+}
+
+/* Section Label */
+label.section-label {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* Volume Percentage */
+label.volume-percentage {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Volume Slider */
+scale {
+    min-height: 6px;
+    margin: 4px 0;
+}
+
+scale trough {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+    min-height: 6px;
+}
+
+scale highlight {
+    background: #007AFF;
+    border-radius: 3px;
+}
+
+scale slider {
+    background: #ffffff;
+    border-radius: 50%;
+    min-width: 20px;
+    min-height: 20px;
+    margin: -7px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+scale slider:hover {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+scale slider:active {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* Mixer Header */
+label.mixer-header {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 12px 16px 4px 16px;
+}
+
+/* Scrolled Window for Mixers */
+scrolledwindow {
+    background: transparent;
+    border: none;
+    margin: 4px 0;
+}
+
+scrolledwindow viewport {
+    background: transparent;
+}
+
+/* Scrollbar Styling */
+scrollbar {
+    background: transparent;
+    border: none;
+}
+
+scrollbar slider {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    min-width: 6px;
+    margin: 2px;
+}
+
+scrollbar slider:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+scrollbar slider:active {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+/* App Mixer Container */
+box.app-mixer {
+    padding: 12px 16px;
+    margin: 4px 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* App Icon */
+image.app-icon {
+    opacity: 0.9;
+    color: #ffffff;
+}
+
+/* App Name */
+label.app-name {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+/* App Volume Percentage */
+label.app-volume-percentage {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* Settings Button at Bottom */
+button.settings-button {
+    background: transparent;
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0 0 14px 14px;
+    padding: 12px 16px;
+    color: #ffffff;
+    font-size: 13px;
+    margin: 8px 0 0 0;
+}
+
+button.settings-button:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+button.settings-button:active {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* General Label Styling */
+label {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: "SF Pro Text", "Segoe UI", sans-serif;
+}
