@@ -1,0 +1,254 @@
+/* Main Window - Transparent */
+window {
+    background: transparent;
+}
+
+/* Notification Center Container - Transparent */
+box.notification-center {
+    background: transparent;
+    padding: 12px;
+}
+
+/* Card Styling */
+box.card {
+    background: rgba(27, 27, 27, 0.95);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0;
+    margin: 6px 0;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* Card Header */
+box.card-header {
+    padding: 16px 18px 12px 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Card Title */
+label.card-title {
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: "SF Pro Text", "Segoe UI", sans-serif;
+    letter-spacing: -0.2px;
+}
+
+/* Calendar Card Specific */
+box.calendar-card {
+    min-width: 340px;
+}
+
+/* Calendar Navigation Buttons */
+button.calendar-nav-button {
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 10px;
+    min-width: 36px;
+    min-height: 36px;
+    transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+button.calendar-nav-button:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+button.calendar-nav-button:active {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+button.calendar-nav-button image {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* Calendar Container */
+box.calendar-container {
+    padding: 12px 16px;
+}
+
+/* Calendar Day Headers */
+box.calendar-day-headers {
+    padding: 10px 0 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    margin-bottom: 4px;
+}
+
+label.calendar-day-header {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px;
+    letter-spacing: 0.5px;
+}
+
+/* Calendar Week Row */
+box.calendar-week {
+    padding: 2px 0;
+}
+
+/* Calendar Day */
+label.calendar-day {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 14px;
+    font-weight: 400;
+    padding: 10px 4px;
+    min-width: 40px;
+    border-radius: 8px;
+    transition: all 150ms ease;
+}
+
+label.calendar-day:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+label.calendar-day-empty {
+    color: transparent;
+}
+
+label.calendar-day-today {
+    background: linear-gradient(135deg, #007AFF 0%, #0051D5 100%);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 122, 255, 0.3);
+}
+
+/* Date Label */
+label.date-label {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 14px 18px 18px 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    margin-top: 8px;
+}
+
+/* Media Card Specific */
+box.media-card {
+    min-width: 340px;
+}
+
+/* Media Content */
+box.media-content {
+    padding: 20px;
+}
+
+/* No Media Label */
+label.no-media {
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 14px;
+    padding: 50px 20px;
+    font-style: italic;
+}
+
+/* Album Art */
+box.album-art {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+    border-radius: 16px;
+    min-height: 140px;
+    min-width: 140px;
+    padding: 0;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+image.album-art-image {
+    padding: 20px;
+    border-radius: 16px;
+}
+
+image.album-art-icon {
+    opacity: 0.25;
+    color: #ffffff;
+    padding: 38px;
+}
+
+/* Track Info */
+label.track-title {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    margin-top: 12px;
+    letter-spacing: -0.3px;
+}
+
+label.track-artist {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 14px;
+    font-weight: 400;
+    margin-top: 2px;
+}
+
+label.track-album {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 13px;
+    font-weight: 400;
+    margin-top: 4px;
+}
+
+
+/* Media Controls */
+box.media-controls {
+    padding: 12px 0 4px 0;
+}
+
+/* Media Buttons */
+button.media-button, button.play-button {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    padding: 12px;
+    transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+button.media-button:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+button.media-button:active {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+button.media-button image {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* Play Button - Larger and More Prominent */
+button.play-button {
+    background: linear-gradient(135deg, rgba(0, 122, 255, 0.25) 0%, rgba(0, 102, 221, 0.2) 100%);
+    border: 1.5px solid rgba(0, 122, 255, 0.4);
+    box-shadow: 0 4px 16px rgba(0, 122, 255, 0.2);
+}
+
+button.play-button:hover {
+    background: linear-gradient(135deg, rgba(0, 122, 255, 0.35) 0%, rgba(0, 102, 221, 0.3) 100%);
+    border-color: rgba(0, 122, 255, 0.5);
+    box-shadow: 0 6px 20px rgba(0, 122, 255, 0.3);
+}
+
+button.play-button:active {
+    background: linear-gradient(135deg, rgba(0, 122, 255, 0.45) 0%, rgba(0, 102, 221, 0.4) 100%);
+}
+
+button.play-button image {
+    color: #0A84FF;
+}
+
+/* General Styles */
+label {
+    color: #ffffff;
+    font-family: "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+}
+
+box {
+    background: transparent;
+}
+
+/* Smooth animations */
+* {
+    transition: background 200ms ease, 
+                border-color 200ms ease,
+                transform 150ms ease,
+                box-shadow 200ms ease;
+}

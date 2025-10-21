@@ -24,6 +24,9 @@ class PowerMenu(Window):
             **kwargs,
         )
         
+        # Flag to prevent feedback loop
+        self.updating_brightness = False
+        
         # Initialize services
         self.upower = UPowerGlib.Client.new()
         self.display_device = self.upower.get_display_device()
@@ -118,6 +121,12 @@ class PowerMenu(Window):
             style_classes=["control-section"],
         )
         
+        # Brightness percentage label
+        self.brightness_percentage_label = Label(
+            label=f"{int(self.current_brightness)}%",
+            style_classes=["brightness-percentage"],
+        )
+        
         # Brightness header
         brightness_header = Box(
             orientation="h",
@@ -134,6 +143,7 @@ class PowerMenu(Window):
                     h_expand=True,
                     h_align="start",
                 ),
+                self.brightness_percentage_label,
             ]
         )
         
@@ -148,7 +158,7 @@ class PowerMenu(Window):
         )
         
         # Connect to value-changed signal
-        self.brightness_slider.connect("value-changed", lambda slider: self.on_brightness_change(slider.get_value()))
+        self.brightness_slider.connect("value-changed", self.on_brightness_slider_changed)
         
         self.brightness_box.add(brightness_header)
         self.brightness_box.add(self.brightness_slider)
@@ -428,22 +438,66 @@ class PowerMenu(Window):
         except Exception as e:
             print(f"Error setting brightness: {e}")
 
-    def on_brightness_change(self, value):
+    def on_brightness_slider_changed(self, slider):
         """Handle brightness slider change"""
+        if self.updating_brightness:
+            return
+        
+        # Get the adjustment to properly read the value
+        adj = slider.get_adjustment()
+        raw_value = adj.get_value()
+        max_value = adj.get_upper()
+        
+        # Scale the value to 0-100 range if needed
+        if max_value <= 1.0:
+            # Value is normalized (0-1), scale to 0-100
+            value = raw_value * 100
+        else:
+            value = raw_value
+        
         self.set_brightness(int(value))
+        self.brightness_percentage_label.set_label(f"{int(value)}%")
 
     def update_brightness_display(self):
         """Update brightness slider to reflect current value"""
+        self.updating_brightness = True
         current = self.get_brightness()
-        if abs(current - self.brightness_slider.get_value()) > 2:
-            self.brightness_slider.set_value(current)
+        
+        adj = self.brightness_slider.get_adjustment()
+        current_slider_value = adj.get_value()
+        
+        # Convert slider value to percentage if normalized
+        if adj.get_upper() <= 1.0:
+            current_slider_value = current_slider_value * 100
+        
+        if abs(current - current_slider_value) > 2:
+            # Set value as fraction if the scale uses 0-1 range
+            if adj.get_upper() <= 1.0:
+                self.brightness_slider.set_value(current / 100.0)
+            else:
+                self.brightness_slider.set_value(current)
+            self.brightness_percentage_label.set_label(f"{int(current)}%")
+        
+        self.updating_brightness = False
         return True
 
-    def get_power_profile(self):
-        """Get current power profile"""
+    def find_powerprofilesctl(self):
+        """Find the powerprofilesctl binary"""
+        # Try common locations
+        possible_paths = [
+            "/usr/bin/powerprofilesctl",
+            "/usr/local/bin/powerprofilesctl",
+            "/bin/powerprofilesctl",
+        ]
+        
+        for path in possible_paths:
+            if os.path.exists(path):
+                return path
+        
+        # Try using 'which' as fallback
         try:
             result = subprocess.run(
-                ["powerprofilesctl", "get"],
+                ["which", "powerprofilesctl"],
                 capture_output=True,
                 text=True,
                 timeout=1
@@ -452,21 +506,76 @@ class PowerMenu(Window):
                 return result.stdout.strip()
         except:
             pass
+        
+        return "powerprofilesctl"  # Fallback to hoping it's in PATH
+
+    def get_power_profile(self):
+        """Get current power profile using gdbus"""
+        try:
+            # Use gdbus to query the power profiles daemon directly
+            result = subprocess.run(
+                [
+                    "gdbus", "call", "--system",
+                    "--dest", "net.hadess.PowerProfiles",
+                    "--object-path", "/net/hadess/PowerProfiles",
+                    "--method", "org.freedesktop.DBus.Properties.Get",
+                    "net.hadess.PowerProfiles",
+                    "ActiveProfile"
+                ],
+                capture_output=True,
+                text=True,
+                timeout=2
+            )
+            if result.returncode == 0:
+                # Output is like: (<'balanced'>,)
+                # Extract the profile name
+                import re
+                match = re.search(r"'([^']+)'", result.stdout)
+                if match:
+                    return match.group(1)
+        except Exception as e:
+            print(f"Error getting power profile: {e}")
         return "balanced"
 
     def set_power_profile(self, profile):
-        """Set power profile"""
+        """Set power profile using gdbus"""
         try:
-            subprocess.run(
-                ["powerprofilesctl", "set", profile],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                timeout=1
+            print(f"Setting power profile to {profile} using gdbus")
+            
+            # Use gdbus to set the power profile directly
+            result = subprocess.run(
+                [
+                    "gdbus", "call", "--system",
+                    "--dest", "net.hadess.PowerProfiles",
+                    "--object-path", "/net/hadess/PowerProfiles",
+                    "--method", "org.freedesktop.DBus.Properties.Set",
+                    "net.hadess.PowerProfiles",
+                    "ActiveProfile",
+                    f"<'{profile}'>"
+                ],
+                capture_output=True,
+                text=True,
+                timeout=5
             )
-            self.current_profile = profile
-            self.update_profile_buttons()
+            
+            print(f"Return code: {result.returncode}")
+            if result.stdout:
+                print(f"Stdout: '{result.stdout}'")
+            if result.stderr:
+                print(f"Stderr: '{result.stderr}'")
+            
+            if result.returncode == 0:
+                self.current_profile = profile
+                self.update_profile_buttons()
+                print(f"Successfully set profile to {profile}")
+                return
+            else:
+                print(f"Failed to set profile: {result.stderr}")
+                
         except Exception as e:
+            import traceback
             print(f"Error setting power profile: {e}")
+            print(traceback.format_exc())
 
     def create_profile_button(self, profile):
         """Create a power profile button"""
@@ -528,5 +637,5 @@ class PowerMenu(Window):
 if __name__ == "__main__":
     power_menu = PowerMenu()
     app = Application("power-menu", power_menu)
-    app.set_stylesheet_from_file("power_menu.css")
+    app.set_stylesheet_from_file("/home/varunadhityagb/Syncthing/widgets/power_menu/power_menu.css")
     app.run()

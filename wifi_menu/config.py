@@ -12,12 +12,13 @@ from fabric.utils import idle_add, remove_handler, bulk_connect
 import gi
 gi.require_version('NM', '1.0')
 from gi.repository import GLib, NM
+import subprocess
 
 class WifiMenu(Window):
     def __init__(self, **kwargs):
         super().__init__(
             layer="top",
-            anchor="center",
+            anchor="top right",
             exclusivity="none",
             keyboard_mode="on-demand",
             visible=False,
@@ -56,11 +57,22 @@ class WifiMenu(Window):
             child=self.viewport,
         )
 
-        # WiFi Toggle Button
-        self.wifi_toggle_btn = Button(
-            name="wifi-toggle",
+        # WiFi Toggle - create as a switch-like button
+        self.wifi_toggle_box = Box(
+            orientation="h",
+            spacing=0,
+            style_classes=["wifi-toggle-switch"],
             h_align="end",
-            h_expand=True,
+        )
+        self.wifi_toggle_indicator = Box(
+            style_classes=["wifi-toggle-indicator"],
+        )
+        self.wifi_toggle_box.add(self.wifi_toggle_indicator)
+        
+        self.wifi_toggle_btn = Button(
+            child=self.wifi_toggle_box,
+            style_classes=["wifi-toggle-button"],
+            h_align="end",
             on_clicked=lambda *_: self.toggle_wifi()
         )
         self.update_toggle_appearance()
@@ -83,8 +95,14 @@ class WifiMenu(Window):
                     Box(
                         spacing=0,
                         orientation="h",
+                        style_classes=["wifi-header"],
                         children=[
-                            Label(label="Wi-Fi", h_expand=True, h_align="start"),
+                            Label(
+                                label="Wi-Fi",
+                                h_expand=True,
+                                h_align="start",
+                                style_classes=["wifi-header-label"]
+                            ),
                             self.wifi_toggle_btn,
                         ],
                     ),
@@ -98,7 +116,7 @@ class WifiMenu(Window):
                     Button(
                         label="Wi-Fi Settings...",
                         name="settings-button",
-                        style_classes="settings-button",
+                        style_classes=["settings-button"],
                         h_align="start",
                         on_clicked=lambda *_: self.open_wifi_settings(),
                     ),
@@ -127,9 +145,11 @@ class WifiMenu(Window):
         """Update the toggle button to look like a macOS switch"""
         wifi_on = self.get_wifi_enabled()
         if wifi_on:
-            self.wifi_toggle_btn.style_classes = ["wifi-toggle"]
+            self.wifi_toggle_box.style_classes = ["wifi-toggle-switch", "on"]
+            self.wifi_toggle_indicator.style_classes = ["wifi-toggle-indicator", "on"]
         else:
-            self.wifi_toggle_btn.style_classes = ["wifi-toggle", "off"]
+            self.wifi_toggle_box.style_classes = ["wifi-toggle-switch", "off"]
+            self.wifi_toggle_indicator.style_classes = ["wifi-toggle-indicator", "off"]
 
     def toggle_wifi(self):
         """Toggle WiFi on/off"""
@@ -220,19 +240,28 @@ class WifiMenu(Window):
 
     def open_wifi_settings(self):
         """Open system WiFi settings"""
-        import subprocess
         try:
-            # Try common network settings commands
-            subprocess.Popen(["nm-connection-editor"], 
-                           stdout=subprocess.DEVNULL, 
-                           stderr=subprocess.DEVNULL)
-        except:
-            try:
-                subprocess.Popen(["gnome-control-center", "wifi"], 
-                               stdout=subprocess.DEVNULL, 
-                               stderr=subprocess.DEVNULL)
-            except:
-                print("Could not open network settings")
+            # Try different settings applications
+            commands = [
+                ["nm-connection-editor"],
+                ["gnome-control-center", "wifi"],
+                ["kde-settings", "network"],
+                ["xfce4-settings-manager", "--socket-id=0"],
+            ]
+            
+            for cmd in commands:
+                try:
+                    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    print(f"Opened settings with: {' '.join(cmd)}")
+                    return
+                except FileNotFoundError:
+                    continue
+            
+            print("Could not find network settings application")
+            self.show_status("Could not open settings")
+        except Exception as e:
+            print(f"Error opening settings: {e}")
+            self.show_status("Error opening settings")
 
     def arrange_viewport(self, query: str = ""):
         """Arrange the network list"""
@@ -336,6 +365,9 @@ class WifiMenu(Window):
                 style="color: #007AFF;"
             ))
 
+        security_info = f"Secured" if network.get("secured") else "Open"
+        tooltip = f"Signal: {network['strength']}%\n{security_info}\nBSSID: {network['bssid']}"
+
         return Button(
             child=Box(
                 orientation="h",
@@ -344,7 +376,7 @@ class WifiMenu(Window):
                 children=children,
             ),
             style_classes=["network-button", "connected"] if network.get("connected") else ["network-button"],
-            tooltip_text=f"Signal: {network['strength']}% | {network['bssid']}",
+            tooltip_text=tooltip,
             on_clicked=lambda *_, net=network: self.connect_to_network(net),
         )
 
@@ -382,8 +414,9 @@ class WifiMenu(Window):
                         self.show_status(f"Connected to {network['name']}")
                         GLib.timeout_add(500, self.arrange_viewport)
                 except Exception as e:
-                    self.show_status(f"Connection failed: {str(e)}")
-                    print(f"Activation error: {e}")
+                    error_msg = str(e)
+                    self.show_status(f"Connection failed")
+                    print(f"Activation error: {error_msg}")
             
             self.nm_client.activate_connection_async(
                 saved_connection, 
@@ -402,11 +435,10 @@ class WifiMenu(Window):
 
     def prompt_for_password(self, network: dict):
         """Prompt for network password"""
-        # Simple password dialog using Entry widget
         dialog_box = Box(
             orientation="v",
             spacing=8,
-            style="padding: 16px; background: rgba(50, 50, 50, 0.95); border-radius: 8px; margin: 8px;"
+            style_classes=["password-dialog"],
         )
         
         password_entry = Entry(
@@ -415,9 +447,17 @@ class WifiMenu(Window):
             h_expand=True,
         )
         
+        # Handle Enter key in password entry
+        def on_activate(entry):
+            password = entry.get_text()
+            self.connect_with_password(network, password, dialog_box)
+        
+        password_entry.connect("activate", on_activate)
+        
         button_box = Box(
             orientation="h",
             spacing=8,
+            h_align="end",
             children=[
                 Button(
                     label="Cancel",
@@ -425,6 +465,7 @@ class WifiMenu(Window):
                 ),
                 Button(
                     label="Connect",
+                    style_classes=["connect-button"],
                     on_clicked=lambda *_: self.connect_with_password(
                         network, password_entry.get_text(), dialog_box
                     )
@@ -432,7 +473,10 @@ class WifiMenu(Window):
             ]
         )
         
-        dialog_box.add(Label(label=f"Enter password for\n{network['name']}"))
+        dialog_box.add(Label(
+            label=f"Enter password for\n{network['name']}",
+            style_classes=["dialog-title"]
+        ))
         dialog_box.add(password_entry)
         dialog_box.add(button_box)
         
@@ -452,9 +496,20 @@ class WifiMenu(Window):
             self.show_status("Password required")
             return
         
-        self.create_and_connect(network, password)
+        security_type = network.get("security_type", "wpa-psk")
+        self.create_and_connect(network, password, security_type)
 
-    def create_and_connect(self, network: dict, password: str = None):
+    def connect_with_enterprise(self, network: dict, username: str, password: str, dialog_box):
+        """Connect to enterprise network"""
+        self.close_password_dialog(dialog_box)
+        
+        if not username or not password:
+            self.show_status("Username and password required")
+            return
+        
+        self.create_and_connect(network, password, "enterprise", username=username)
+
+    def create_and_connect(self, network: dict, password: str = None, security_type: str = "open", username: str = None):
         """Create a new connection and connect"""
         try:
             # Create connection using NM.SimpleConnection
@@ -463,6 +518,7 @@ class WifiMenu(Window):
             # Connection settings
             s_con = NM.SettingConnection.new()
             s_con.set_property(NM.SETTING_CONNECTION_ID, network['name'])
+            s_con.set_property(NM.SETTING_CONNECTION_UUID, NM.utils_uuid_generate())
             s_con.set_property(NM.SETTING_CONNECTION_TYPE, "802-11-wireless")
             s_con.set_property(NM.SETTING_CONNECTION_AUTOCONNECT, True)
             
@@ -476,12 +532,33 @@ class WifiMenu(Window):
             connection.add_setting(s_con)
             connection.add_setting(s_wifi)
             
-            # Security settings if password provided
-            if password:
+            # Security settings based on type
+            if security_type == "wpa-psk" and password:
                 s_wsec = NM.SettingWirelessSecurity.new()
                 s_wsec.set_property(NM.SETTING_WIRELESS_SECURITY_KEY_MGMT, "wpa-psk")
                 s_wsec.set_property(NM.SETTING_WIRELESS_SECURITY_PSK, password)
                 connection.add_setting(s_wsec)
+            
+            elif security_type == "wep" and password:
+                s_wsec = NM.SettingWirelessSecurity.new()
+                s_wsec.set_property(NM.SETTING_WIRELESS_SECURITY_KEY_MGMT, "none")
+                s_wsec.set_property(NM.SETTING_WIRELESS_SECURITY_WEP_KEY0, password)
+                s_wsec.set_property(NM.SETTING_WIRELESS_SECURITY_WEP_KEY_TYPE, NM.WepKeyType.PASSPHRASE)
+                connection.add_setting(s_wsec)
+            
+            elif security_type == "enterprise" and username and password:
+                # Wireless security for 802.1X
+                s_wsec = NM.SettingWirelessSecurity.new()
+                s_wsec.set_property(NM.SETTING_WIRELESS_SECURITY_KEY_MGMT, "wpa-eap")
+                connection.add_setting(s_wsec)
+                
+                # 802.1X settings for PEAP/MSCHAPv2
+                s_8021x = NM.Setting8021x.new()
+                s_8021x.add_eap_method("peap")
+                s_8021x.set_property(NM.SETTING_802_1X_IDENTITY, username)
+                s_8021x.set_property(NM.SETTING_802_1X_PASSWORD, password)
+                s_8021x.set_property(NM.SETTING_802_1X_PHASE2_AUTH, "mschapv2")
+                connection.add_setting(s_8021x)
             
             # IPv4 settings
             s_ip4 = NM.SettingIP4Config.new()
@@ -500,9 +577,15 @@ class WifiMenu(Window):
                     if active_conn:
                         self.show_status(f"Connected to {network['name']}")
                         GLib.timeout_add(500, self.arrange_viewport)
+                    else:
+                        self.show_status(f"Connection failed")
                 except Exception as e:
-                    self.show_status(f"Failed: {str(e)}")
-                    print(f"Connection error: {e}")
+                    error_msg = str(e)
+                    if "802-1x" in error_msg.lower() or "secrets" in error_msg.lower():
+                        self.show_status("Authentication failed")
+                    else:
+                        self.show_status(f"Connection failed")
+                    print(f"Connection error: {error_msg}")
             
             # Add and activate
             self.nm_client.add_and_activate_connection_async(
@@ -517,10 +600,12 @@ class WifiMenu(Window):
         except Exception as e:
             self.show_status(f"Failed: {str(e)}")
             print(f"Connection error: {e}")
+            import traceback
+            traceback.print_exc()
 
 
 if __name__ == "__main__":
     wifi_menu = WifiMenu()
     app = Application("wifi-menu", wifi_menu)
-    app.set_stylesheet_from_file("wifi_menu.css")
+    app.set_stylesheet_from_file("/home/varunadhityagb/Syncthing/widgets/wifi_menu/wifi_menu.css")
     app.run()

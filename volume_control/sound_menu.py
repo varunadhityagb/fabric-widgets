@@ -15,13 +15,17 @@ class SoundMenu(Window):
     def __init__(self, **kwargs):
         super().__init__(
             layer="top",
-            anchor="center",
+            anchor="top right",
             exclusivity="none",
             keyboard_mode="on-demand",
             visible=False,
             all_visible=False,
             **kwargs,
         )
+        
+        # Flags to prevent feedback loops
+        self.updating_volume = False
+        self.updating_input = False
         
         # Get initial volume info
         self.output_devices = self.get_output_devices()
@@ -31,6 +35,8 @@ class SoundMenu(Window):
         self.master_volume = self.get_master_volume()
         self.master_muted = self.is_muted()
         self.sink_inputs = self.get_sink_inputs()
+        
+        print(f"Initial master volume: {self.master_volume}")
         
         # Header
         self.header = Box(
@@ -61,6 +67,12 @@ class SoundMenu(Window):
             style_classes=["control-section"],
         )
         
+        # Volume percentage label (store reference to update it)
+        self.volume_percentage_label = Label(
+            label=f"{int(self.master_volume)}%",
+            style_classes=["volume-percentage"],
+        )
+        
         # Volume header with mute button
         volume_header = Box(
             orientation="h",
@@ -77,10 +89,7 @@ class SoundMenu(Window):
                     h_expand=True,
                     h_align="start",
                 ),
-                Label(
-                    label=f"{int(self.master_volume)}%",
-                    style_classes=["volume-percentage"],
-                ),
+                self.volume_percentage_label,
             ]
         )
         
@@ -94,7 +103,11 @@ class SoundMenu(Window):
             draw_value=False,
         )
         
-        self.volume_slider.connect("value-changed", lambda slider: self.on_volume_change(slider.get_value()))
+        # Get the adjustment to check the actual range
+        adj = self.volume_slider.get_adjustment()
+        print(f"Volume slider adjustment - lower: {adj.get_lower()}, upper: {adj.get_upper()}, value: {adj.get_value()}")
+        
+        self.volume_slider.connect("value-changed", self.on_volume_slider_changed)
         
         self.volume_box.add(volume_header)
         self.volume_box.add(self.volume_slider)
@@ -128,6 +141,12 @@ class SoundMenu(Window):
             style_classes=["control-section"],
         )
         
+        # Input percentage label (store reference)
+        self.input_percentage_label = Label(
+            label=f"{int(self.input_volume)}%",
+            style_classes=["volume-percentage"],
+        )
+        
         input_header = Box(
             orientation="h",
             spacing=8,
@@ -143,10 +162,7 @@ class SoundMenu(Window):
                     h_expand=True,
                     h_align="start",
                 ),
-                Label(
-                    label=f"{int(self.input_volume)}%",
-                    style_classes=["volume-percentage"],
-                ),
+                self.input_percentage_label,
             ]
         )
         
@@ -160,7 +176,7 @@ class SoundMenu(Window):
             draw_value=False,
         )
         
-        self.input_slider.connect("value-changed", lambda slider: self.on_input_volume_change(slider.get_value()))
+        self.input_slider.connect("value-changed", self.on_input_slider_changed)
         
         self.input_box.add(input_header)
         self.input_box.add(self.input_slider)
@@ -301,21 +317,55 @@ class SoundMenu(Window):
         """Set master volume"""
         if self.default_sink:
             volume = max(0, min(100, volume))
-            self.run_pactl(["set-sink-volume", self.default_sink, f"{volume}%"])
+            self.run_pactl(["set-sink-volume", self.default_sink, f"{int(volume)}%"])
 
     def set_input_volume(self, volume):
         """Set input volume"""
         if self.default_source:
             volume = max(0, min(100, volume))
-            self.run_pactl(["set-source-volume", self.default_source, f"{volume}%"])
+            self.run_pactl(["set-source-volume", self.default_source, f"{int(volume)}%"])
 
-    def on_volume_change(self, value):
+    def on_volume_slider_changed(self, slider):
         """Handle master volume slider change"""
+        if self.updating_volume:
+            return
+        
+        # Get the adjustment to properly read the value
+        adj = slider.get_adjustment()
+        raw_value = adj.get_value()
+        max_value = adj.get_upper()
+        
+        # Scale the value to 0-100 range if needed
+        if max_value <= 1.0:
+            # Value is normalized (0-1), scale to 0-100
+            value = raw_value * 100
+        else:
+            value = raw_value
+        
+        print(f"Volume slider changed - raw: {raw_value}, max: {max_value}, scaled: {value}")
         self.set_volume(int(value))
+        self.volume_percentage_label.set_label(f"{int(value)}%")
 
-    def on_input_volume_change(self, value):
+    def on_input_slider_changed(self, slider):
         """Handle input volume slider change"""
+        if self.updating_input:
+            return
+        
+        # Get the adjustment to properly read the value
+        adj = slider.get_adjustment()
+        raw_value = adj.get_value()
+        max_value = adj.get_upper()
+        
+        # Scale the value to 0-100 range if needed
+        if max_value <= 1.0:
+            # Value is normalized (0-1), scale to 0-100
+            value = raw_value * 100
+        else:
+            value = raw_value
+        
+        print(f"Input slider changed - raw: {raw_value}, max: {max_value}, scaled: {value}")
         self.set_input_volume(int(value))
+        self.input_percentage_label.set_label(f"{int(value)}%")
 
     def get_volume_icon(self, volume, muted):
         """Get appropriate volume icon"""
@@ -375,8 +425,8 @@ class SoundMenu(Window):
 
     def set_app_volume(self, app_id, volume):
         """Set volume for specific application"""
-        volume = max(0, min(150, volume))  # Allow up to 150% for apps
-        self.run_pactl(["set-sink-input-volume", app_id, f"{volume}%"])
+        volume = max(0, min(150, volume))
+        self.run_pactl(["set-sink-input-volume", app_id, f"{int(volume)}%"])
 
     def update_app_mixers(self):
         """Update the app volume mixer display"""
@@ -404,6 +454,12 @@ class SoundMenu(Window):
             style_classes=["app-mixer"],
         )
         
+        # App volume percentage label
+        app_percentage_label = Label(
+            label=f"{int(app['volume'])}%",
+            style_classes=["app-volume-percentage"],
+        )
+        
         # App header
         app_header = Box(
             orientation="h",
@@ -420,10 +476,7 @@ class SoundMenu(Window):
                     h_expand=True,
                     h_align="start",
                 ),
-                Label(
-                    label=f"{int(app['volume'])}%",
-                    style_classes=["app-volume-percentage"],
-                ),
+                app_percentage_label,
             ]
         )
         
@@ -437,9 +490,29 @@ class SoundMenu(Window):
             draw_value=False,
         )
         
+        # Check if slider uses normalized range and set initial value correctly
+        adj = app_slider.get_adjustment()
+        if adj.get_upper() <= 1.0:
+            app_slider.set_value(app['volume'] / 150.0)
+        
         # Capture app_id for the callback
         app_id = app['id']
-        app_slider.connect("value-changed", lambda slider, aid=app_id: self.set_app_volume(aid, slider.get_value()))
+        
+        def on_app_slider_changed(slider, aid=app_id, label=app_percentage_label):
+            adj = slider.get_adjustment()
+            raw_value = adj.get_value()
+            max_value = adj.get_upper()
+            
+            # Scale the value to 0-150 range if needed
+            if max_value <= 1.0:
+                value = raw_value * 150
+            else:
+                value = raw_value
+            
+            self.set_app_volume(aid, int(value))
+            label.set_label(f"{int(value)}%")
+        
+        app_slider.connect("value-changed", on_app_slider_changed)
         
         app_box.add(app_header)
         app_box.add(app_slider)
@@ -449,14 +522,33 @@ class SoundMenu(Window):
     def update_volumes(self):
         """Update all volume displays"""
         # Update master volume
+        self.updating_volume = True
         new_volume = self.get_master_volume()
-        if abs(new_volume - self.volume_slider.get_value()) > 2:
-            self.volume_slider.set_value(new_volume)
+        if abs(new_volume - self.volume_slider.get_value() * 100) > 2:
+            # Set value as fraction if the scale uses 0-1 range
+            adj = self.volume_slider.get_adjustment()
+            if adj.get_upper() <= 1.0:
+                self.volume_slider.set_value(new_volume / 100.0)
+            else:
+                self.volume_slider.set_value(new_volume)
+            self.volume_percentage_label.set_label(f"{int(new_volume)}%")
+        self.updating_volume = False
         
         # Update input volume
+        self.updating_input = True
         new_input = self.get_input_volume()
-        if abs(new_input - self.input_slider.get_value()) > 2:
-            self.input_slider.set_value(new_input)
+        adj = self.input_slider.get_adjustment()
+        current_value = adj.get_value()
+        if adj.get_upper() <= 1.0:
+            current_value = current_value * 100
+        
+        if abs(new_input - current_value) > 2:
+            if adj.get_upper() <= 1.0:
+                self.input_slider.set_value(new_input / 100.0)
+            else:
+                self.input_slider.set_value(new_input)
+            self.input_percentage_label.set_label(f"{int(new_input)}%")
+        self.updating_input = False
         
         # Update app mixers
         self.update_app_mixers()
@@ -488,5 +580,5 @@ class SoundMenu(Window):
 if __name__ == "__main__":
     sound_menu = SoundMenu()
     app = Application("sound-menu", sound_menu)
-    app.set_stylesheet_from_file("sound_menu.css")
+    app.set_stylesheet_from_file("/home/varunadhityagb/Syncthing/widgets/volume_control/sound_menu.css")
     app.run()

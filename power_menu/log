@@ -1,0 +1,161 @@
+Setting power profile to power-saver using /usr/bin/powerprofilesctl
+Attempting to run: /usr/bin/powerprofilesctl set power-saver
+With clean environment (no venv pollution)
+Return code: 1
+Stderr: 'Traceback (most recent call last):
+  File "/usr/bin/powerprofilesctl", line 8, in <module>
+    from gi.repository import Gio, GLib
+  File "/usr/lib/python3.13/site-packages/gi/__init__.py", line 40, in <module>
+    from . import _gi
+ImportError: /usr/lib/python3.13/site-packages/gi/_gi.cpython-313-x86_64-linux-gnu.so: undefined symbol: gi_repository_dup_default
+'
+Failed to set profile: Traceback (most recent call last):
+  File "/usr/bin/powerprofilesctl", line 8, in <module>
+    from gi.repository import Gio, GLib
+  File "/usr/lib/python3.13/site-packages/gi/__init__.py", line 40, in <module>
+    from . import _gi
+ImportError: /usr/lib/python3.13/site-packages/gi/_gi.cpython-313-x86_64-linux-gnu.so: undefined symbol: gi_repository_dup_default
+
+Setting power profile to performance using /usr/bin/powerprofilesctl
+Attempting to run: /usr/bin/powerprofilesctl set performance
+With clean environment (no venv pollution)
+Return code: 1
+Stderr: 'Traceback (most recent call last):
+  File "/usr/bin/powerprofilesctl", line 8, in <module>
+    from gi.repository import Gio, GLib
+  File "/usr/lib/python3.13/site-packages/gi/__init__.py", line 40, in <module>
+    from . import _gi
+ImportError: /usr/lib/python3.13/site-packages/gi/_gi.cpython-313-x86_64-linux-gnu.so: undefined symbol: gi_repository_dup_default
+'
+Failed to set profile: Traceback (most recent call last):
+  File "/usr/bin/powerprofilesctl", line 8, in <module>
+    from gi.repository import Gio, GLib
+  File "/usr/lib/python3.13/site-packages/gi/__init__.py", line 40, in <module>
+    from . import _gi
+ImportError: /usr/lib/python3.13/site-packages/gi/_gi.cpython-313-x86_64-linux-gnu.so: undefined symbol: gi_repository_dup_default
+
+Setting power profile to balanced using gdbus
+Return code: 0
+Stdout: '()
+'
+Successfully set profile to balanced
+Setting power profile to performance using gdbus
+Return code: 0
+Stdout: '()
+'
+Successfully set profile to performance
+Setting power profile to power-saver using gdbus
+Return code: 0
+Stdout: '()
+'
+Successfully set profile to power-saver
+Setting power profile to balanced using gdbus
+Return code: 0
+Stdout: '()
+'
+Successfully set profile to balanced
+Error getting power profile: Command '['gdbus', 'call', '--system', '--dest', 'net.hadess.PowerProfiles', '--object-path', '/net/hadess/PowerProfiles', '--method', 'org.freedesktop.DBus.Properties.Get', 'net.hadess.PowerProfiles', 'ActiveProfile']' timed out after 2 seconds
+Setting power profile to power-saver using gdbus
+Error setting power profile: Command '['gdbus', 'call', '--system', '--dest', 'net.hadess.PowerProfiles', '--object-path', '/net/hadess/PowerProfiles', '--method', 'org.freedesktop.DBus.Properties.Set', 'net.hadess.PowerProfiles', 'ActiveProfile', "<'power-saver'>"]' timed out after 5 seconds
+Traceback (most recent call last):
+  File "/home/varunadhityagb/Syncthing/widgets/power_menu/config.py", line 546, in set_power_profile
+    result = subprocess.run(
+        [
+    ...<10 lines>...
+        timeout=5
+    )
+  File "/usr/lib/python3.13/subprocess.py", line 556, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 1222, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 2129, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 1269, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['gdbus', 'call', '--system', '--dest', 'net.hadess.PowerProfiles', '--object-path', '/net/hadess/PowerProfiles', '--method', 'org.freedesktop.DBus.Properties.Set', 'net.hadess.PowerProfiles', 'ActiveProfile', "<'power-saver'>"]' timed out after 5 seconds
+
+Setting power profile to performance using gdbus
+Error setting power profile: Command '['gdbus', 'call', '--system', '--dest', 'net.hadess.PowerProfiles', '--object-path', '/net/hadess/PowerProfiles', '--method', 'org.freedesktop.DBus.Properties.Set', 'net.hadess.PowerProfiles', 'ActiveProfile', "<'performance'>"]' timed out after 5 seconds
+Traceback (most recent call last):
+  File "/home/varunadhityagb/Syncthing/widgets/power_menu/config.py", line 546, in set_power_profile
+    result = subprocess.run(
+        [
+    ...<10 lines>...
+        timeout=5
+    )
+  File "/usr/lib/python3.13/subprocess.py", line 556, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 1222, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 2129, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 1269, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['gdbus', 'call', '--system', '--dest', 'net.hadess.PowerProfiles', '--object-path', '/net/hadess/PowerProfiles', '--method', 'org.freedesktop.DBus.Properties.Set', 'net.hadess.PowerProfiles', 'ActiveProfile', "<'performance'>"]' timed out after 5 seconds
+
+Setting power profile to power-saver using gdbus
+Return code: 0
+Stdout: '()
+'
+Successfully set profile to power-saver
+Setting power profile to balanced using gdbus
+Return code: 0
+Stdout: '()
+'
+Successfully set profile to balanced
+Setting power profile to power-saver using gdbus
+Return code: 0
+Stdout: '()
+'
+Successfully set profile to power-saver
+Setting power profile to balanced using gdbus
+Return code: 0
+Stdout: '()
+'
+Successfully set profile to balanced
+Setting power profile to power-saver using gdbus
+Return code: 0
+Stdout: '()
+'
+Successfully set profile to power-saver
+Setting power profile to performance using gdbus
+Return code: 0
+Stdout: '()
+'
+Successfully set profile to performance
+Setting power profile to balanced using gdbus
+Return code: 0
+Stdout: '()
+'
+Successfully set profile to balanced
+Setting power profile to performance using gdbus
+Return code: 0
+Stdout: '()
+'
+Successfully set profile to performance
+Setting power profile to balanced using gdbus
+Return code: 0
+Stdout: '()
+'
+Successfully set profile to balanced
+Setting power profile to power-saver using gdbus
+Return code: 0
+Stdout: '()
+'
+Successfully set profile to power-saver
+Could not find display settings application
+Setting power profile to performance using gdbus
+Return code: 0
+Stdout: '()
+'
+Successfully set profile to performance
