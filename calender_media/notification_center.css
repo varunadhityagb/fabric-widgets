@@ -1,8 +1,3 @@
-/*
-* Notification Center CSS
-* Using Matugen Generated Colors
-*/
-
 @import "/home/varunadhityagb/dotfiles/.config/waybar/colors.css";
 
 /* Main Window - Transparent */
@@ -10,111 +5,10 @@ window {
     background: transparent;
 }
 
-/* Notification Header */
-box.notification-header {
-    background: alpha(@surface_container, 0.95);
-    border-radius: 14px 14px 0 0;
-    border: 1px solid @outline_variant;
-    border-bottom: none;
-    padding: 14px 16px;
-}
-
-label.notification-header-label {
-    color: @on_surface;
-    font-size: 14px;
-    font-weight: 600;
-    font-family: "SF Pro Text", "Segoe UI", sans-serif;
-}
-
-/* DND Toggle */
-label.dnd-label {
-    color: @on_surface_variant;
-    font-size: 12px;
-    margin-right: 8px;
-}
-
-button.dnd-toggle-button {
-    background: transparent;
-    border: none;
-    padding: 0;
-    margin: 0;
-    min-height: 28px;
-    min-width: 50px;
-}
-
-button.dnd-toggle-button:hover {
-    background: transparent;
-}
-
-box.dnd-toggle-switch {
-    background: @surface_container_highest;
-    border-radius: 14px;
-    min-height: 28px;
-    min-width: 50px;
-    padding: 2px;
-    transition: background 200ms ease;
-}
-
-box.dnd-toggle-switch.on {
-    background: @primary;
-}
-
-box.dnd-toggle-switch.off {
-    background: @surface_container_highest;
-}
-
-box.dnd-toggle-indicator {
-    background: @on_primary;
-    border-radius: 12px;
-    min-height: 24px;
-    min-width: 24px;
-    transition: margin 200ms ease;
-    margin-left: 0px;
-}
-
-box.dnd-toggle-indicator.on {
-    margin-left: 22px;
-}
-
-box.dnd-toggle-indicator.off {
-    margin-left: 0px;
-}
-
-/* Clear Button */
-button.clear-button {
-    background: transparent;
-    border: none;
-    border-radius: 8px;
-    padding: 6px;
-    transition: all 150ms ease;
-}
-
-button.clear-button:hover {
-    background: alpha(@on_surface, 0.08);
-}
-
-button.clear-button:active {
-    background: alpha(@on_surface, 0.12);
-}
-
-button.clear-button image {
-    color: @on_surface_variant;
-}
-
-/* Notification Center Container */
+/* Notification Center Container - Transparent */
 box.notification-center {
     background: transparent;
-    padding: 0 12px 12px 12px;
-}
-
-/* Scrolled Window */
-scrolledwindow {
-    background: transparent;
-    border: none;
-}
-
-scrolledwindow viewport {
-    background: transparent;
+    padding: 12px;
 }
 
 /* Card Styling */
@@ -142,11 +36,12 @@ label.card-title {
     letter-spacing: -0.2px;
 }
 
-/* Calendar Card */
+/* Calendar Card Specific */
 box.calendar-card {
     min-width: 340px;
 }
 
+/* Calendar Navigation Buttons */
 button.calendar-nav-button {
     background: transparent;
     border: none;
@@ -169,10 +64,12 @@ button.calendar-nav-button image {
     color: @on_surface_variant;
 }
 
+/* Calendar Container */
 box.calendar-container {
     padding: 12px 16px;
 }
 
+/* Calendar Day Headers */
 box.calendar-day-headers {
     padding: 10px 0 8px 0;
     border-bottom: 1px solid @outline_variant;
@@ -187,10 +84,12 @@ label.calendar-day-header {
     letter-spacing: 0.5px;
 }
 
+/* Calendar Week Row */
 box.calendar-week {
     padding: 2px 0;
 }
 
+/* Calendar Day */
 label.calendar-day {
     color: @on_surface;
     font-size: 14px;
@@ -216,6 +115,7 @@ label.calendar-day-today {
     box-shadow: 0 2px 8px alpha(@primary, 0.4);
 }
 
+/* Date Label */
 label.date-label {
     color: @on_surface_variant;
     font-size: 13px;
@@ -225,15 +125,17 @@ label.date-label {
     margin-top: 8px;
 }
 
-/* Media Card */
+/* Media Card Specific */
 box.media-card {
     min-width: 340px;
 }
 
+/* Media Content */
 box.media-content {
     padding: 20px;
 }
 
+/* No Media Label */
 label.no-media {
     color: @on_surface_variant;
     font-size: 14px;
@@ -241,6 +143,7 @@ label.no-media {
     font-style: italic;
 }
 
+/* Album Art */
 box.album-art {
     background: @surface_container_high;
     border-radius: 16px;
@@ -262,6 +165,7 @@ image.album-art-icon {
     padding: 38px;
 }
 
+/* Track Info */
 label.track-title {
     color: @on_surface;
     font-size: 16px;
@@ -284,12 +188,13 @@ label.track-album {
     margin-top: 4px;
 }
 
+/* Media Controls */
 box.media-controls {
     padding: 12px 0 4px 0;
 }
 
-button.media-button,
-button.play-button {
+/* Media Buttons */
+button.media-button, button.play-button {
     background: @surface_container_high;
     border: 1px solid @outline_variant;
     border-radius: 50%;
@@ -310,6 +215,7 @@ button.media-button image {
     color: @on_surface;
 }
 
+/* Play Button - Larger and More Prominent */
 button.play-button {
     background: alpha(@primary, 0.2);
     border: 1.5px solid alpha(@primary, 0.4);
@@ -330,109 +236,6 @@ button.play-button image {
     color: @primary;
 }
 
-/* Notifications Card */
-box.notifications-card {
-    min-width: 340px;
-}
-
-label.no-notifications {
-    color: @on_surface_variant;
-    font-size: 14px;
-    padding: 50px 20px;
-    font-style: italic;
-}
-
-/* Notification Item */
-box.notification-item {
-    background: @surface_container_high;
-    border-radius: 10px;
-    border: 1px solid @outline_variant;
-    padding: 12px;
-    margin: 4px 8px;
-    transition: all 150ms ease;
-}
-
-box.notification-item:hover {
-    background: @surface_container_highest;
-    border-color: @outline;
-}
-
-image.notification-app-icon {
-    color: @on_surface;
-    opacity: 0.8;
-}
-
-label.notification-app-name {
-    color: @on_surface_variant;
-    font-size: 11px;
-    font-weight: 600;
-}
-
-label.notification-time {
-    color: @on_surface_variant;
-    font-size: 10px;
-}
-
-button.notification-close {
-    background: transparent;
-    border: none;
-    border-radius: 6px;
-    padding: 4px;
-    min-width: 20px;
-    min-height: 20px;
-    transition: all 150ms ease;
-}
-
-button.notification-close:hover {
-    background: alpha(@error, 0.1);
-}
-
-button.notification-close:active {
-    background: alpha(@error, 0.2);
-}
-
-button.notification-close image {
-    color: @on_surface_variant;
-}
-
-button.notification-close:hover image {
-    color: @error;
-}
-
-label.notification-summary {
-    color: @on_surface;
-    font-size: 13px;
-    font-weight: 500;
-    margin-top: 4px;
-}
-
-label.notification-body {
-    color: @on_surface_variant;
-    font-size: 12px;
-    margin-top: 2px;
-}
-
-/* Scrollbar Styling */
-scrollbar {
-    background: transparent;
-    border: none;
-}
-
-scrollbar slider {
-    background: alpha(@on_surface, 0.2);
-    border-radius: 10px;
-    min-width: 6px;
-    margin: 2px;
-}
-
-scrollbar slider:hover {
-    background: alpha(@on_surface, 0.3);
-}
-
-scrollbar slider:active {
-    background: alpha(@on_surface, 0.4);
-}
-
 /* General Styles */
 label {
     color: @on_surface;
@@ -445,9 +248,8 @@ box {
 
 /* Smooth animations */
 * {
-    transition:
-        background 200ms ease,
-        border-color 200ms ease,
-        transform 150ms ease,
-        box-shadow 200ms ease;
+    transition: background 200ms ease, 
+                border-color 200ms ease,
+                transform 150ms ease,
+                box-shadow 200ms ease;
 }
