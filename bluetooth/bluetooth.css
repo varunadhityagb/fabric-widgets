@@ -1,0 +1,257 @@
+/*
+* Bluetooth Menu CSS
+* Using Matugen Generated Colors
+*/
+
+@import "/home/varunadhityagb/dotfiles/.config/waybar/colors.css";
+
+/* Main Window Styling */
+window {
+    background: alpha(@surface_container, 0.9);
+    border-radius: 14px;
+    border: 1px solid alpha(@outline_variant, 0.5);
+    min-width: 340px;
+}
+
+/* Main Container */
+box {
+    background: transparent;
+}
+
+/* Bluetooth Header Section */
+box.bluetooth-header {
+    padding: 14px 16px 10px 16px;
+    border-bottom: 1px solid @outline_variant;
+}
+
+/* Bluetooth Header Label */
+label.bluetooth-header-label {
+    color: @on_surface;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: "SF Pro Text", "Segoe UI", sans-serif;
+}
+
+/* Bluetooth Label */
+label {
+    color: @on_surface;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: "SF Pro Text", "Segoe UI", sans-serif;
+}
+
+/* Bluetooth Toggle Button Container */
+button.bluetooth-toggle-button {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    min-height: 28px;
+    min-width: 50px;
+}
+
+button.bluetooth-toggle-button:hover {
+    background: transparent;
+}
+
+/* Bluetooth Toggle Switch Background */
+box.bluetooth-toggle-switch {
+    background: @surface_container_highest;
+    border-radius: 14px;
+    min-height: 28px;
+    min-width: 50px;
+    padding: 2px;
+    transition: background 200ms ease;
+}
+
+box.bluetooth-toggle-switch.on {
+    background: @primary;
+}
+
+box.bluetooth-toggle-switch.off {
+    background: @surface_container_highest;
+}
+
+/* Bluetooth Toggle Indicator (the sliding circle) */
+box.bluetooth-toggle-indicator {
+    background: @on_primary;
+    border-radius: 12px;
+    min-height: 24px;
+    min-width: 24px;
+    transition: margin 200ms ease;
+    margin-left: 0px;
+}
+
+box.bluetooth-toggle-indicator.on {
+    margin-left: 22px;
+}
+
+box.bluetooth-toggle-indicator.off {
+    margin-left: 0px;
+}
+
+/* All Buttons Default */
+button {
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: @on_surface;
+    transition: all 150ms ease;
+}
+
+button:hover {
+    background: alpha(@on_surface, 0.08);
+}
+
+button:active {
+    background: alpha(@on_surface, 0.12);
+}
+
+/* Search Entry */
+entry {
+    background: @surface_container_high;
+    border: 1px solid @outline_variant;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin: 12px 16px 8px 16px;
+    color: @on_surface;
+    font-size: 13px;
+    caret-color: @primary;
+    min-height: 32px;
+}
+
+entry:focus {
+    background: @surface_container_highest;
+    border-color: @primary;
+    box-shadow: 0 0 0 3px alpha(@primary, 0.15);
+}
+
+entry text selection {
+    background-color: @primary;
+    color: @on_primary;
+}
+
+/* Scrolled Window */
+scrolledwindow {
+    background: transparent;
+    border: none;
+    margin: 4px 0;
+}
+
+scrolledwindow viewport {
+    background: transparent;
+}
+
+/* Device List Items */
+button.device-button {
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin: 1px 8px;
+    transition: background 150ms ease;
+}
+
+button.device-button:hover {
+    background: alpha(@on_surface, 0.08);
+}
+
+button.device-button:active {
+    background: alpha(@on_surface, 0.12);
+}
+
+/* Device Item Box */
+box.device-item {
+    padding: 2px 0;
+}
+
+/* Device Icon */
+image.device-icon {
+    opacity: 0.9;
+    color: @on_surface;
+    margin-right: 12px;
+}
+
+/* Device Label */
+label.device-label {
+    color: @on_surface;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+/* Device Status Label */
+label.device-status {
+    color: @on_surface_variant;
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+/* Section Headers */
+label.section-header {
+    color: @on_surface_variant;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 16px 16px 6px 16px;
+    margin-top: 4px;
+}
+
+/* Connected Device Indicator */
+button.connected {
+    background: alpha(@primary, 0.12);
+}
+
+button.connected:hover {
+    background: alpha(@primary, 0.18);
+}
+
+label.connected {
+    color: @primary;
+    font-weight: 500;
+}
+
+image.connected {
+    color: @primary;
+}
+
+/* Settings Button at Bottom */
+button.settings-button {
+    background: transparent;
+    border: none;
+    border-top: 1px solid @outline_variant;
+    border-radius: 0 0 14px 14px;
+    padding: 12px 16px;
+    color: @on_surface;
+    font-size: 13px;
+    margin: 8px 0 0 0;
+}
+
+button.settings-button:hover {
+    background: alpha(@on_surface, 0.08);
+}
+
+button.settings-button:active {
+    background: alpha(@on_surface, 0.12);
+}
+
+/* Scrollbar Styling */
+scrollbar {
+    background: transparent;
+    border: none;
+}
+
+scrollbar slider {
+    background: alpha(@on_surface, 0.2);
+    border-radius: 10px;
+    min-width: 6px;
+    margin: 2px;
+}
+
+scrollbar slider:hover {
+    background: alpha(@on_surface, 0.3);
+}
+
+scrollbar slider:active {
+    background: alpha(@on_surface, 0.4);
+}

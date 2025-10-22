@@ -21,24 +21,25 @@ class WifiMenu(Window):
             anchor="top right",
             exclusivity="none",
             keyboard_mode="on-demand",
+            margin="0px 12px 0px 0px",
             visible=False,
             all_visible=False,
             **kwargs,
         )
-        
+
         self._arranger_handler: int = 0
         self._scan_timeout = None
-        
+
         # NetworkManager setup using gi.repository
         self.nm_client = NM.Client.new(None)
-        
+
         # Get WiFi device
         self.wifi_device = None
         for device in self.nm_client.get_devices():
             if device.get_device_type() == NM.DeviceType.WIFI:
                 self.wifi_device = device
                 break
-        
+
         if not self.wifi_device:
             print("No WiFi device found!")
             return
@@ -50,7 +51,7 @@ class WifiMenu(Window):
             h_expand=True,
             notify_text=lambda entry, *_: self.arrange_viewport(entry.get_text()),
         )
-        
+
         self.scrolled_window = ScrolledWindow(
             min_content_size=(300, 320),
             max_content_size=(300, 400),
@@ -68,7 +69,7 @@ class WifiMenu(Window):
             style_classes=["wifi-toggle-indicator"],
         )
         self.wifi_toggle_box.add(self.wifi_toggle_indicator)
-        
+
         self.wifi_toggle_btn = Button(
             child=self.wifi_toggle_box,
             style_classes=["wifi-toggle-button"],
@@ -125,14 +126,42 @@ class WifiMenu(Window):
         )
 
         self.add_keybinding("escape", lambda: self.application.quit())
-        
+
+        # Connect to NetworkManager signals for live updates
+        self.nm_client.connect("notify::wireless-enabled", lambda *_: self.on_wifi_state_changed())
+        if self.wifi_device:
+            self.wifi_device.connect("notify::active-access-point", lambda *_: self.on_connection_changed())
+            self.wifi_device.connect("access-point-added", lambda *_: self.on_access_points_changed())
+            self.wifi_device.connect("access-point-removed", lambda *_: self.on_access_points_changed())
+
         # Initial scan and periodic refresh
         self.scan_networks()
         self.arrange_viewport()
         self.show_all()
-        
+
         # Refresh networks every 10 seconds
         GLib.timeout_add_seconds(10, self.scan_networks)
+
+        # Update UI more frequently (every 2 seconds)
+        GLib.timeout_add_seconds(2, self.update_ui)
+
+    def on_wifi_state_changed(self):
+        """Called when WiFi is enabled/disabled"""
+        self.update_toggle_appearance()
+        GLib.timeout_add(100, self.arrange_viewport)
+
+    def on_connection_changed(self):
+        """Called when connection state changes"""
+        GLib.timeout_add(100, self.arrange_viewport)
+
+    def on_access_points_changed(self):
+        """Called when access points are added/removed"""
+        GLib.timeout_add(500, self.arrange_viewport)
+
+    def update_ui(self):
+        """Periodic UI update to catch any missed changes"""
+        self.update_toggle_appearance()
+        return True  # Keep the timeout running
 
     def get_wifi_enabled(self):
         """Check if WiFi is enabled"""
@@ -157,13 +186,13 @@ class WifiMenu(Window):
             current_state = self.nm_client.wireless_get_enabled()
             self.nm_client.wireless_set_enabled(not current_state)
             self.update_toggle_appearance()
-            
+
             if not current_state:
                 self.show_status("Wi-Fi enabled")
                 GLib.timeout_add(500, self.scan_networks)
             else:
                 self.show_status("Wi-Fi disabled")
-            
+
             GLib.timeout_add(100, self.arrange_viewport)
         except Exception as e:
             self.show_status(f"Error: {str(e)}")
@@ -187,40 +216,40 @@ class WifiMenu(Window):
         """Get all available WiFi networks"""
         if not self.wifi_device or not self.get_wifi_enabled():
             return []
-        
+
         networks = []
         access_points = self.wifi_device.get_access_points()
-        
+
         # Get active connection
         active_ap = self.wifi_device.get_active_access_point()
-        
+
         seen_ssids = set()
-        
+
         for ap in access_points:
             try:
                 ssid_bytes = ap.get_ssid()
                 if not ssid_bytes:
                     continue
-                
+
                 ssid_str = NM.utils_ssid_to_utf8(ssid_bytes.get_data())
-                
+
                 # Skip duplicates, keep the one with best signal
                 if ssid_str in seen_ssids:
                     continue
                 seen_ssids.add(ssid_str)
-                
+
                 # Calculate signal strength percentage
                 strength = ap.get_strength()
-                
+
                 # Check if secured - simpler approach
                 wpa_flags = ap.get_wpa_flags()
                 rsn_flags = ap.get_rsn_flags()
                 # A network is secured if it has any WPA or RSN security
                 secured = bool(wpa_flags or rsn_flags)
-                
+
                 # Check if connected
                 connected = (active_ap and ap.get_bssid() == active_ap.get_bssid())
-                
+
                 networks.append({
                     "name": ssid_str,
                     "strength": strength,
@@ -232,10 +261,10 @@ class WifiMenu(Window):
             except Exception as e:
                 print(f"Error processing AP: {e}")
                 continue
-        
+
         # Sort by connected first, then by signal strength
         networks.sort(key=lambda x: (not x["connected"], -x["strength"]))
-        
+
         return networks
 
     def open_wifi_settings(self):
@@ -248,7 +277,7 @@ class WifiMenu(Window):
                 ["kde-settings", "network"],
                 ["xfce4-settings-manager", "--socket-id=0"],
             ]
-            
+
             for cmd in commands:
                 try:
                     subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -256,7 +285,7 @@ class WifiMenu(Window):
                     return
                 except FileNotFoundError:
                     continue
-            
+
             print("Could not find network settings application")
             self.show_status("Could not open settings")
         except Exception as e:
@@ -269,7 +298,7 @@ class WifiMenu(Window):
         if self._arranger_handler:
             remove_handler(self._arranger_handler)
             self._arranger_handler = 0
-        
+
         self.viewport.children = []
 
         if not self.get_wifi_enabled():
@@ -281,7 +310,7 @@ class WifiMenu(Window):
 
         # Get fresh network list
         all_networks = self.get_networks()
-        
+
         # Separate connected and other networks
         connected_networks = [n for n in all_networks if n.get("connected", False)]
         other_networks = [n for n in all_networks if not n.get("connected", False)]
@@ -308,16 +337,16 @@ class WifiMenu(Window):
                 style_classes="section-header",
                 h_align="start"
             ))
-            
+
             for network in other_networks:
                 self.viewport.add(self.bake_network_slot(network))
-        
+
         if not connected_networks and not other_networks:
             self.viewport.add(Label(
                 label="No networks found" if not query else "No matching networks",
                 style="color: rgba(255, 255, 255, 0.5); padding: 20px;"
             ))
-        
+
         self.viewport.show_all()
         return False
 
@@ -385,13 +414,13 @@ class WifiMenu(Window):
         if network.get("connected"):
             self.show_status(f"Already connected to {network['name']}")
             return
-        
+
         self.show_status(f"Connecting to {network['name']}...")
-        
+
         # Check if we have a saved connection for this network
         connections = self.nm_client.get_connections()
         saved_connection = None
-        
+
         for conn in connections:
             try:
                 settings = conn.get_setting_wireless()
@@ -404,7 +433,7 @@ class WifiMenu(Window):
                             break
             except:
                 continue
-        
+
         if saved_connection:
             # Activate existing connection
             def activate_callback(client, result, user_data):
@@ -417,13 +446,13 @@ class WifiMenu(Window):
                     error_msg = str(e)
                     self.show_status(f"Connection failed")
                     print(f"Activation error: {error_msg}")
-            
+
             self.nm_client.activate_connection_async(
-                saved_connection, 
-                self.wifi_device, 
-                None, 
-                None, 
-                activate_callback, 
+                saved_connection,
+                self.wifi_device,
+                None,
+                None,
+                activate_callback,
                 None
             )
         else:
@@ -440,20 +469,20 @@ class WifiMenu(Window):
             spacing=8,
             style_classes=["password-dialog"],
         )
-        
+
         password_entry = Entry(
             placeholder=f"Password for {network['name']}",
             visibility=False,
             h_expand=True,
         )
-        
+
         # Handle Enter key in password entry
         def on_activate(entry):
             password = entry.get_text()
             self.connect_with_password(network, password, dialog_box)
-        
+
         password_entry.connect("activate", on_activate)
-        
+
         button_box = Box(
             orientation="h",
             spacing=8,
@@ -472,14 +501,14 @@ class WifiMenu(Window):
                 ),
             ]
         )
-        
+
         dialog_box.add(Label(
             label=f"Enter password for\n{network['name']}",
             style_classes=["dialog-title"]
         ))
         dialog_box.add(password_entry)
         dialog_box.add(button_box)
-        
+
         self.viewport.add(dialog_box)
         self.viewport.show_all()
         password_entry.grab_focus()
@@ -487,26 +516,26 @@ class WifiMenu(Window):
     def close_password_dialog(self, dialog_box):
         """Close password dialog"""
         self.viewport.remove(dialog_box)
-        
+
     def connect_with_password(self, network: dict, password: str, dialog_box):
         """Connect to network with password"""
         self.close_password_dialog(dialog_box)
-        
+
         if not password:
             self.show_status("Password required")
             return
-        
+
         security_type = network.get("security_type", "wpa-psk")
         self.create_and_connect(network, password, security_type)
 
     def connect_with_enterprise(self, network: dict, username: str, password: str, dialog_box):
         """Connect to enterprise network"""
         self.close_password_dialog(dialog_box)
-        
+
         if not username or not password:
             self.show_status("Username and password required")
             return
-        
+
         self.create_and_connect(network, password, "enterprise", username=username)
 
     def create_and_connect(self, network: dict, password: str = None, security_type: str = "open", username: str = None):
@@ -514,44 +543,44 @@ class WifiMenu(Window):
         try:
             # Create connection using NM.SimpleConnection
             connection = NM.SimpleConnection.new()
-            
+
             # Connection settings
             s_con = NM.SettingConnection.new()
             s_con.set_property(NM.SETTING_CONNECTION_ID, network['name'])
             s_con.set_property(NM.SETTING_CONNECTION_UUID, NM.utils_uuid_generate())
             s_con.set_property(NM.SETTING_CONNECTION_TYPE, "802-11-wireless")
             s_con.set_property(NM.SETTING_CONNECTION_AUTOCONNECT, True)
-            
+
             # Wireless settings
             s_wifi = NM.SettingWireless.new()
             ssid = GLib.Bytes.new(network['name'].encode('utf-8'))
             s_wifi.set_property(NM.SETTING_WIRELESS_SSID, ssid)
             s_wifi.set_property(NM.SETTING_WIRELESS_MODE, "infrastructure")
-            
+
             # Add settings
             connection.add_setting(s_con)
             connection.add_setting(s_wifi)
-            
+
             # Security settings based on type
             if security_type == "wpa-psk" and password:
                 s_wsec = NM.SettingWirelessSecurity.new()
                 s_wsec.set_property(NM.SETTING_WIRELESS_SECURITY_KEY_MGMT, "wpa-psk")
                 s_wsec.set_property(NM.SETTING_WIRELESS_SECURITY_PSK, password)
                 connection.add_setting(s_wsec)
-            
+
             elif security_type == "wep" and password:
                 s_wsec = NM.SettingWirelessSecurity.new()
                 s_wsec.set_property(NM.SETTING_WIRELESS_SECURITY_KEY_MGMT, "none")
                 s_wsec.set_property(NM.SETTING_WIRELESS_SECURITY_WEP_KEY0, password)
                 s_wsec.set_property(NM.SETTING_WIRELESS_SECURITY_WEP_KEY_TYPE, NM.WepKeyType.PASSPHRASE)
                 connection.add_setting(s_wsec)
-            
+
             elif security_type == "enterprise" and username and password:
                 # Wireless security for 802.1X
                 s_wsec = NM.SettingWirelessSecurity.new()
                 s_wsec.set_property(NM.SETTING_WIRELESS_SECURITY_KEY_MGMT, "wpa-eap")
                 connection.add_setting(s_wsec)
-                
+
                 # 802.1X settings for PEAP/MSCHAPv2
                 s_8021x = NM.Setting8021x.new()
                 s_8021x.add_eap_method("peap")
@@ -559,17 +588,17 @@ class WifiMenu(Window):
                 s_8021x.set_property(NM.SETTING_802_1X_PASSWORD, password)
                 s_8021x.set_property(NM.SETTING_802_1X_PHASE2_AUTH, "mschapv2")
                 connection.add_setting(s_8021x)
-            
+
             # IPv4 settings
             s_ip4 = NM.SettingIP4Config.new()
             s_ip4.set_property(NM.SETTING_IP_CONFIG_METHOD, "auto")
             connection.add_setting(s_ip4)
-            
+
             # IPv6 settings
             s_ip6 = NM.SettingIP6Config.new()
             s_ip6.set_property(NM.SETTING_IP_CONFIG_METHOD, "auto")
             connection.add_setting(s_ip6)
-            
+
             # Callback for connection
             def add_and_activate_callback(client, result, user_data):
                 try:
@@ -586,7 +615,7 @@ class WifiMenu(Window):
                     else:
                         self.show_status(f"Connection failed")
                     print(f"Connection error: {error_msg}")
-            
+
             # Add and activate
             self.nm_client.add_and_activate_connection_async(
                 connection,
@@ -596,7 +625,7 @@ class WifiMenu(Window):
                 add_and_activate_callback,
                 None
             )
-            
+
         except Exception as e:
             self.show_status(f"Failed: {str(e)}")
             print(f"Connection error: {e}")

@@ -1,8 +1,10 @@
+@import "/home/varunadhityagb/dotfiles/.config/waybar/colors.css";
+
 /* Main Window Styling */
 window {
-    background: rgba(27, 27, 27, 0.7);
+    background: alpha(@surface_container, 0.9);
     border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px solid alpha(@outline_variant, 0.5);
 }
 
 /* Main Container */
@@ -13,12 +15,12 @@ box {
 /* WiFi Header Section */
 box.wifi-header {
     padding: 14px 16px 10px 16px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid @outline_variant;
 }
 
 /* WiFi Header Label */
 label.wifi-header-label {
-    color: #ffffff;
+    color: @on_surface;
     font-size: 14px;
     font-weight: 600;
     font-family: "SF Pro Text", "Segoe UI", sans-serif;
@@ -26,7 +28,7 @@ label.wifi-header-label {
 
 /* WiFi Label */
 label {
-    color: #ffffff;
+    color: @on_surface;
     font-size: 13px;
     font-weight: 500;
     font-family: "SF Pro Text", "Segoe UI", sans-serif;
@@ -48,7 +50,7 @@ button.wifi-toggle-button:hover {
 
 /* WiFi Toggle Switch Background */
 box.wifi-toggle-switch {
-    background: rgba(120, 120, 128, 0.32);
+    background: @surface_container_highest;
     border-radius: 14px;
     min-height: 28px;
     min-width: 50px;
@@ -57,16 +59,16 @@ box.wifi-toggle-switch {
 }
 
 box.wifi-toggle-switch.on {
-    background: #34C759;
+    background: @primary;
 }
 
 box.wifi-toggle-switch.off {
-    background: rgba(120, 120, 128, 0.32);
+    background: @surface_container_highest;
 }
 
 /* WiFi Toggle Indicator (the sliding circle) */
 box.wifi-toggle-indicator {
-    background: #ffffff;
+    background: @on_primary;
     border-radius: 12px;
     min-height: 24px;
     min-width: 24px;
@@ -89,40 +91,40 @@ button {
     border-radius: 6px;
     padding: 6px 12px;
     font-size: 13px;
-    color: #ffffff;
+    color: @on_surface;
     transition: all 150ms ease;
 }
 
 button:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: alpha(@on_surface, 0.08);
 }
 
 button:active {
-    background: rgba(255, 255, 255, 0.12);
+    background: alpha(@on_surface, 0.12);
 }
 
 /* Search Entry */
 entry {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: @surface_container_high;
+    border: 1px solid @outline_variant;
     border-radius: 8px;
     padding: 8px 12px;
     margin: 12px 16px 8px 16px;
-    color: #ffffff;
+    color: @on_surface;
     font-size: 13px;
-    caret-color: #007AFF;
+    caret-color: @primary;
     min-height: 32px;
 }
 
 entry:focus {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: #007AFF;
-    box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+    background: @surface_container_highest;
+    border-color: @primary;
+    box-shadow: 0 0 0 3px alpha(@primary, 0.15);
 }
 
 entry text selection {
-    background-color: #007AFF;
-    color: #ffffff;
+    background-color: @primary;
+    color: @on_primary;
 }
 
 /* Scrolled Window */
@@ -147,11 +149,11 @@ button.network-button {
 }
 
 button.network-button:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: alpha(@on_surface, 0.08);
 }
 
 button.network-button:active {
-    background: rgba(255, 255, 255, 0.12);
+    background: alpha(@on_surface, 0.12);
 }
 
 /* Network Item Box */
@@ -162,26 +164,26 @@ box.network-item {
 /* Network Icon */
 image.network-icon {
     opacity: 0.9;
-    color: #ffffff;
+    color: @on_surface;
     margin-right: 4px;
 }
 
 /* Network Label */
 label.network-label {
-    color: #ffffff;
+    color: @on_surface;
     font-size: 13px;
     font-weight: 400;
 }
 
 /* Network Strength Label */
 label.network-strength {
-    color: rgba(255, 255, 255, 0.6);
+    color: @on_surface_variant;
     font-size: 12px;
 }
 
 /* Section Headers */
 label.section-header {
-    color: rgba(255, 255, 255, 0.5);
+    color: @on_surface_variant;
     font-size: 11px;
     font-weight: 600;
     padding: 16px 16px 6px 16px;
@@ -190,22 +192,22 @@ label.section-header {
 
 /* Connected Network Indicator */
 button.connected {
-    background: rgba(0, 122, 255, 0.12);
+    background: alpha(@primary, 0.12);
 }
 
 button.connected:hover {
-    background: rgba(0, 122, 255, 0.18);
+    background: alpha(@primary, 0.18);
 }
 
 label.connected {
-    color: #007AFF;
+    color: @primary;
     font-weight: 500;
 }
 
 /* Lock Icon for Secured Networks */
 image.lock-icon {
     opacity: 0.5;
-    color: rgba(255, 255, 255, 0.6);
+    color: @on_surface_variant;
     margin-left: 4px;
 }
 
@@ -213,20 +215,20 @@ image.lock-icon {
 button.settings-button {
     background: transparent;
     border: none;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid @outline_variant;
     border-radius: 0 0 14px 14px;
     padding: 12px 16px;
-    color: #ffffff;
+    color: @on_surface;
     font-size: 13px;
     margin: 8px 0 0 0;
 }
 
 button.settings-button:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: alpha(@on_surface, 0.08);
 }
 
 button.settings-button:active {
-    background: rgba(255, 255, 255, 0.12);
+    background: alpha(@on_surface, 0.12);
 }
 
 /* Scrollbar Styling */
@@ -236,18 +238,18 @@ scrollbar {
 }
 
 scrollbar slider {
-    background: rgba(255, 255, 255, 0.2);
+    background: alpha(@on_surface, 0.2);
     border-radius: 10px;
     min-width: 6px;
     margin: 2px;
 }
 
 scrollbar slider:hover {
-    background: rgba(255, 255, 255, 0.3);
+    background: alpha(@on_surface, 0.3);
 }
 
 scrollbar slider:active {
-    background: rgba(255, 255, 255, 0.4);
+    background: alpha(@on_surface, 0.4);
 }
 
 /* Chevron */
@@ -259,13 +261,13 @@ image.chevron {
 box.password-dialog {
     padding: 16px;
     margin: 8px 16px;
-    background: rgba(50, 50, 50, 0.95);
+    background: alpha(@surface_container_high, 0.98);
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid @outline_variant;
 }
 
 label.dialog-title {
-    color: #ffffff;
+    color: @on_surface;
     font-size: 14px;
     font-weight: 500;
     padding: 0 0 8px 0;
@@ -273,24 +275,24 @@ label.dialog-title {
 
 /* Connect Button in Dialog */
 button.connect-button {
-    background: #007AFF;
-    color: #ffffff;
+    background: @primary;
+    color: @on_primary;
     font-weight: 500;
     padding: 8px 16px;
     border-radius: 8px;
 }
 
 button.connect-button:hover {
-    background: #0066CC;
+    background: @primary_container;
 }
 
 button.connect-button:active {
-    background: #0055AA;
+    background: @primary_container;
 }
 
 /* Entry fields in dialogs */
 box.password-dialog entry {
     margin: 4px 0;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: @surface_container_highest;
+    border: 1px solid @outline;
 }

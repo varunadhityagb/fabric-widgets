@@ -18,15 +18,16 @@ class SoundMenu(Window):
             anchor="top right",
             exclusivity="none",
             keyboard_mode="on-demand",
+            margin="0px 12px 0px 0px",
             visible=False,
             all_visible=False,
             **kwargs,
         )
-        
+
         # Flags to prevent feedback loops
         self.updating_volume = False
         self.updating_input = False
-        
+
         # Get initial volume info
         self.output_devices = self.get_output_devices()
         self.input_devices = self.get_input_devices()
@@ -35,9 +36,9 @@ class SoundMenu(Window):
         self.master_volume = self.get_master_volume()
         self.master_muted = self.is_muted()
         self.sink_inputs = self.get_sink_inputs()
-        
+
         print(f"Initial master volume: {self.master_volume}")
-        
+
         # Header
         self.header = Box(
             orientation="h",
@@ -52,37 +53,40 @@ class SoundMenu(Window):
                 ),
             ]
         )
-        
+
         # Output device selector
         self.output_label = Label(
             label=self.get_device_name(self.default_sink),
             style_classes=["device-name"],
             h_align="start",
         )
-        
+
         # Master volume section
         self.volume_box = Box(
             orientation="v",
             spacing=8,
             style_classes=["control-section"],
         )
-        
+
         # Volume percentage label (store reference to update it)
         self.volume_percentage_label = Label(
             label=f"{int(self.master_volume)}%",
             style_classes=["volume-percentage"],
         )
-        
+
+        # Volume icon (store reference to update it)
+        self.volume_icon = Image(
+            icon_name=self.get_volume_icon(self.master_volume, self.master_muted),
+            size=20,
+            style_classes=["section-icon"]
+        )
+
         # Volume header with mute button
         volume_header = Box(
             orientation="h",
             spacing=8,
             children=[
-                Image(
-                    icon_name=self.get_volume_icon(self.master_volume, self.master_muted),
-                    size=20,
-                    style_classes=["section-icon"]
-                ),
+                self.volume_icon,
                 Label(
                     label="Output Volume",
                     style_classes=["section-label"],
@@ -92,7 +96,7 @@ class SoundMenu(Window):
                 self.volume_percentage_label,
             ]
         )
-        
+
         # Volume slider
         self.volume_slider = Scale(
             min=0,
@@ -102,60 +106,59 @@ class SoundMenu(Window):
             h_expand=True,
             draw_value=False,
         )
-        
-        # Get the adjustment to check the actual range
-        adj = self.volume_slider.get_adjustment()
-        print(f"Volume slider adjustment - lower: {adj.get_lower()}, upper: {adj.get_upper()}, value: {adj.get_value()}")
-        
+
         self.volume_slider.connect("value-changed", self.on_volume_slider_changed)
-        
+
         self.volume_box.add(volume_header)
         self.volume_box.add(self.volume_slider)
-        
+
         # App volume mixer section
         self.mixer_label = Label(
             label="APP VOLUME",
             style_classes=["mixer-header"],
             h_align="start",
         )
-        
+
         # Scrollable area for app volumes
         self.mixer_viewport = Box(spacing=8, orientation="v")
-        
+
         self.mixer_scroll = ScrolledWindow(
             min_content_size=(320, 150),
             max_content_size=(320, 300),
             child=self.mixer_viewport,
         )
-        
+
         # Populate app mixers
         self.update_app_mixers()
-        
+
         # Input volume section (microphone)
         self.input_volume = self.get_input_volume()
         self.input_muted = self.is_input_muted()
-        
+
         self.input_box = Box(
             orientation="v",
             spacing=8,
             style_classes=["control-section"],
         )
-        
+
         # Input percentage label (store reference)
         self.input_percentage_label = Label(
             label=f"{int(self.input_volume)}%",
             style_classes=["volume-percentage"],
         )
-        
+
+        # Input icon (store reference)
+        self.input_icon = Image(
+            icon_name=self.get_input_icon(self.input_volume, self.input_muted),
+            size=20,
+            style_classes=["section-icon"]
+        )
+
         input_header = Box(
             orientation="h",
             spacing=8,
             children=[
-                Image(
-                    icon_name=self.get_input_icon(self.input_volume, self.input_muted),
-                    size=20,
-                    style_classes=["section-icon"]
-                ),
+                self.input_icon,
                 Label(
                     label="Input Volume",
                     style_classes=["section-label"],
@@ -165,7 +168,7 @@ class SoundMenu(Window):
                 self.input_percentage_label,
             ]
         )
-        
+
         # Input volume slider
         self.input_slider = Scale(
             min=0,
@@ -175,12 +178,12 @@ class SoundMenu(Window):
             h_expand=True,
             draw_value=False,
         )
-        
+
         self.input_slider.connect("value-changed", self.on_input_slider_changed)
-        
+
         self.input_box.add(input_header)
         self.input_box.add(self.input_slider)
-        
+
         # Sound Settings button
         self.settings_button = Button(
             label="Sound Settings...",
@@ -188,7 +191,7 @@ class SoundMenu(Window):
             h_align="start",
             on_clicked=lambda *_: self.open_sound_settings(),
         )
-        
+
         # Main container
         self.add(
             Box(
@@ -205,12 +208,12 @@ class SoundMenu(Window):
                 ],
             )
         )
-        
+
         self.add_keybinding("escape", lambda: self.application.quit())
         self.show_all()
-        
-        # Update volumes every 2 seconds
-        GLib.timeout_add_seconds(2, self.update_volumes)
+
+        # Update volumes more frequently - every 500ms for responsive UI
+        GLib.timeout_add(500, self.update_volumes)
 
     def run_pactl(self, args):
         """Run pactl command and return output"""
@@ -263,23 +266,23 @@ class SoundMenu(Window):
         """Get friendly name for device"""
         if not device_id:
             return "Unknown Device"
-        
+
         output = self.run_pactl(["list", "sinks"])
         current_device = None
-        
+
         for line in output.split('\n'):
             if "Name:" in line:
                 current_device = line.split("Name:")[1].strip()
             if current_device == device_id and "Description:" in line:
                 return line.split("Description:")[1].strip()
-        
+
         return device_id
 
     def get_master_volume(self):
         """Get master output volume"""
         if not self.default_sink:
             return 50
-        
+
         output = self.run_pactl(["get-sink-volume", self.default_sink])
         match = re.search(r'(\d+)%', output)
         if match:
@@ -290,7 +293,7 @@ class SoundMenu(Window):
         """Get input (microphone) volume"""
         if not self.default_source:
             return 50
-        
+
         output = self.run_pactl(["get-source-volume", self.default_source])
         match = re.search(r'(\d+)%', output)
         if match:
@@ -301,7 +304,7 @@ class SoundMenu(Window):
         """Check if output is muted"""
         if not self.default_sink:
             return False
-        
+
         output = self.run_pactl(["get-sink-mute", self.default_sink])
         return "yes" in output.lower()
 
@@ -309,7 +312,7 @@ class SoundMenu(Window):
         """Check if input is muted"""
         if not self.default_source:
             return False
-        
+
         output = self.run_pactl(["get-source-mute", self.default_source])
         return "yes" in output.lower()
 
@@ -329,43 +332,51 @@ class SoundMenu(Window):
         """Handle master volume slider change"""
         if self.updating_volume:
             return
-        
+
         # Get the adjustment to properly read the value
         adj = slider.get_adjustment()
         raw_value = adj.get_value()
         max_value = adj.get_upper()
-        
+
         # Scale the value to 0-100 range if needed
         if max_value <= 1.0:
-            # Value is normalized (0-1), scale to 0-100
             value = raw_value * 100
         else:
             value = raw_value
-        
-        print(f"Volume slider changed - raw: {raw_value}, max: {max_value}, scaled: {value}")
+
         self.set_volume(int(value))
         self.volume_percentage_label.set_label(f"{int(value)}%")
+
+        # Update icon immediately
+        self.volume_icon.set_from_icon_name(
+            self.get_volume_icon(value, False),
+            20
+        )
 
     def on_input_slider_changed(self, slider):
         """Handle input volume slider change"""
         if self.updating_input:
             return
-        
+
         # Get the adjustment to properly read the value
         adj = slider.get_adjustment()
         raw_value = adj.get_value()
         max_value = adj.get_upper()
-        
+
         # Scale the value to 0-100 range if needed
         if max_value <= 1.0:
-            # Value is normalized (0-1), scale to 0-100
             value = raw_value * 100
         else:
             value = raw_value
-        
-        print(f"Input slider changed - raw: {raw_value}, max: {max_value}, scaled: {value}")
+
         self.set_input_volume(int(value))
         self.input_percentage_label.set_label(f"{int(value)}%")
+
+        # Update icon immediately
+        self.input_icon.set_from_icon_name(
+            self.get_input_icon(value, False),
+            20
+        )
 
     def get_volume_icon(self, volume, muted):
         """Get appropriate volume icon"""
@@ -393,11 +404,11 @@ class SoundMenu(Window):
         """Get list of applications currently playing audio"""
         apps = []
         output = self.run_pactl(["list", "sink-inputs"])
-        
+
         current_app = {}
         for line in output.split('\n'):
             line = line.strip()
-            
+
             if line.startswith("Sink Input #"):
                 if current_app:
                     apps.append(current_app)
@@ -417,10 +428,10 @@ class SoundMenu(Window):
                 match = re.search(r'(\d+)%', line)
                 if match:
                     current_app['volume'] = float(match.group(1))
-        
+
         if current_app:
             apps.append(current_app)
-        
+
         return apps
 
     def set_app_volume(self, app_id, volume):
@@ -431,9 +442,9 @@ class SoundMenu(Window):
     def update_app_mixers(self):
         """Update the app volume mixer display"""
         self.mixer_viewport.children = []
-        
+
         apps = self.get_sink_inputs()
-        
+
         if not apps:
             self.mixer_viewport.add(Label(
                 label="No apps playing audio",
@@ -443,7 +454,7 @@ class SoundMenu(Window):
             for app in apps:
                 app_box = self.create_app_mixer(app)
                 self.mixer_viewport.add(app_box)
-        
+
         self.mixer_viewport.show_all()
 
     def create_app_mixer(self, app):
@@ -453,13 +464,13 @@ class SoundMenu(Window):
             spacing=8,
             style_classes=["app-mixer"],
         )
-        
+
         # App volume percentage label
         app_percentage_label = Label(
             label=f"{int(app['volume'])}%",
             style_classes=["app-volume-percentage"],
         )
-        
+
         # App header
         app_header = Box(
             orientation="h",
@@ -479,7 +490,7 @@ class SoundMenu(Window):
                 app_percentage_label,
             ]
         )
-        
+
         # App volume slider
         app_slider = Scale(
             min=0,
@@ -489,34 +500,34 @@ class SoundMenu(Window):
             h_expand=True,
             draw_value=False,
         )
-        
+
         # Check if slider uses normalized range and set initial value correctly
         adj = app_slider.get_adjustment()
         if adj.get_upper() <= 1.0:
             app_slider.set_value(app['volume'] / 150.0)
-        
+
         # Capture app_id for the callback
         app_id = app['id']
-        
+
         def on_app_slider_changed(slider, aid=app_id, label=app_percentage_label):
             adj = slider.get_adjustment()
             raw_value = adj.get_value()
             max_value = adj.get_upper()
-            
+
             # Scale the value to 0-150 range if needed
             if max_value <= 1.0:
                 value = raw_value * 150
             else:
                 value = raw_value
-            
+
             self.set_app_volume(aid, int(value))
             label.set_label(f"{int(value)}%")
-        
+
         app_slider.connect("value-changed", on_app_slider_changed)
-        
+
         app_box.add(app_header)
         app_box.add(app_slider)
-        
+
         return app_box
 
     def update_volumes(self):
@@ -524,35 +535,64 @@ class SoundMenu(Window):
         # Update master volume
         self.updating_volume = True
         new_volume = self.get_master_volume()
-        if abs(new_volume - self.volume_slider.get_value() * 100) > 2:
-            # Set value as fraction if the scale uses 0-1 range
-            adj = self.volume_slider.get_adjustment()
+        new_muted = self.is_muted()
+
+        # Get current slider value
+        adj = self.volume_slider.get_adjustment()
+        current_value = adj.get_value()
+        if adj.get_upper() <= 1.0:
+            current_value = current_value * 100
+
+        # Update slider if volume changed externally (e.g., media keys)
+        if abs(new_volume - current_value) > 2:
             if adj.get_upper() <= 1.0:
                 self.volume_slider.set_value(new_volume / 100.0)
             else:
                 self.volume_slider.set_value(new_volume)
             self.volume_percentage_label.set_label(f"{int(new_volume)}%")
+
+        # Update icon if mute state or volume changed
+        if new_muted != self.master_muted or abs(new_volume - self.master_volume) > 2:
+            self.volume_icon.set_from_icon_name(
+                self.get_volume_icon(new_volume, new_muted),
+                20
+            )
+            self.master_muted = new_muted
+            self.master_volume = new_volume
+
         self.updating_volume = False
-        
+
         # Update input volume
         self.updating_input = True
         new_input = self.get_input_volume()
+        new_input_muted = self.is_input_muted()
+
         adj = self.input_slider.get_adjustment()
         current_value = adj.get_value()
         if adj.get_upper() <= 1.0:
             current_value = current_value * 100
-        
+
         if abs(new_input - current_value) > 2:
             if adj.get_upper() <= 1.0:
                 self.input_slider.set_value(new_input / 100.0)
             else:
                 self.input_slider.set_value(new_input)
             self.input_percentage_label.set_label(f"{int(new_input)}%")
+
+        # Update input icon
+        if new_input_muted != self.input_muted or abs(new_input - self.input_volume) > 2:
+            self.input_icon.set_from_icon_name(
+                self.get_input_icon(new_input, new_input_muted),
+                20
+            )
+            self.input_muted = new_input_muted
+            self.input_volume = new_input
+
         self.updating_input = False
-        
+
         # Update app mixers
         self.update_app_mixers()
-        
+
         return True
 
     def open_sound_settings(self):
@@ -564,14 +604,14 @@ class SoundMenu(Window):
                 ["pavucontrol"],
                 ["xfce4-mixer"],
             ]
-            
+
             for cmd in commands:
                 try:
                     subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                     return
                 except FileNotFoundError:
                     continue
-            
+
             print("Could not find sound settings application")
         except Exception as e:
             print(f"Error opening settings: {e}")

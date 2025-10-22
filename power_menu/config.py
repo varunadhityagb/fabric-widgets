@@ -19,6 +19,7 @@ class PowerMenu(Window):
             anchor="top right",
             exclusivity="none",
             keyboard_mode="on-demand",
+            margin="0px 12px 0px 0px",
             visible=False,
             all_visible=False,
             **kwargs,

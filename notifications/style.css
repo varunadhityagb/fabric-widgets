@@ -1,0 +1,502 @@
+@import "/home/varunadhityagb/dotfiles/.config/waybar/colors.css";
+
+/* ==================== NOTIFICATION DAEMON ==================== */
+
+window {
+    background: transparent;
+}
+
+box.notifications-container {
+    background: transparent;
+}
+
+/* Individual Notification */
+box#notification {
+    background: alpha(@surface_container, 0.98);
+    border-radius: 12px;
+    border: 1px solid @outline_variant;
+    padding: 14px 16px;
+    margin: 4px 0;
+    box-shadow: 0 6px 24px alpha(@shadow, 0.3);
+    min-width: 360px;
+}
+
+box.notification-body {
+    padding: 0;
+}
+
+image.notification-image {
+    border-radius: 8px;
+    min-width: 64px;
+    min-height: 64px;
+}
+
+image.notification-icon {
+    opacity: 0.8;
+    color: @on_surface;
+    min-width: 64px;
+    min-height: 64px;
+}
+
+label.notification-summary {
+    color: @on_surface;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: "SF Pro Text", sans-serif;
+    letter-spacing: -0.2px;
+}
+
+label.notification-body-text {
+    color: @on_surface_variant;
+    font-size: 13px;
+    font-weight: 400;
+    margin-top: 4px;
+}
+
+button.notification-close {
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 4px;
+    min-width: 28px;
+    min-height: 28px;
+    transition: background 150ms ease;
+}
+
+button.notification-close:hover {
+    background: alpha(@on_surface, 0.12);
+}
+
+button.notification-close:active {
+    background: alpha(@on_surface, 0.18);
+}
+
+button.notification-close image {
+    color: @on_surface_variant;
+}
+
+/* Notification Actions */
+box.notification-actions {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid @outline_variant;
+}
+
+button.notification-action-button {
+    background: @surface_container_high;
+    border: 1px solid @outline_variant;
+    border-radius: 8px;
+    padding: 8px 14px;
+    color: @primary;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 150ms ease;
+}
+
+button.notification-action-button:hover {
+    background: alpha(@primary, 0.12);
+    border-color: @primary;
+}
+
+button.notification-action-button:active {
+    background: alpha(@primary, 0.2);
+}
+
+/* ==================== POPUP CENTER ==================== */
+
+box.popup-center {
+    background: transparent;
+    padding: 0;
+}
+
+/* Header */
+box.popup-header {
+    background: alpha(@surface_container, 0.95);
+    border-radius: 12px;
+    border: 1px solid @outline_variant;
+    padding: 14px 18px;
+    box-shadow: 0 4px 16px alpha(@shadow, 0.2);
+}
+
+label.popup-title {
+    color: @on_surface;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+}
+
+button.dnd-toggle {
+    background: @surface_container_high;
+    border: 1px solid @outline_variant;
+    border-radius: 8px;
+    padding: 8px 10px;
+    transition: all 150ms ease;
+}
+
+button.dnd-toggle:hover {
+    background: alpha(@primary, 0.12);
+    border-color: alpha(@primary, 0.3);
+}
+
+button.dnd-toggle:active {
+    background: alpha(@primary, 0.2);
+}
+
+button.dnd-toggle image {
+    color: @on_surface;
+}
+
+/* Card Base */
+box.card {
+    background: alpha(@surface_container, 0.95);
+    border-radius: 12px;
+    border: 1px solid @outline_variant;
+    padding: 0;
+    margin: 8px 0;
+    box-shadow: 0 4px 20px alpha(@shadow, 0.15);
+}
+
+box.card-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid @outline_variant;
+}
+
+label.card-title {
+    color: @on_surface;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.1px;
+}
+
+/* ==================== CALENDAR ==================== */
+
+box.calendar-card {
+    min-width: 360px;
+}
+
+button.calendar-nav-button {
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 8px;
+    min-width: 32px;
+    min-height: 32px;
+    transition: background 150ms ease;
+}
+
+button.calendar-nav-button:hover {
+    background: alpha(@on_surface, 0.1);
+}
+
+button.calendar-nav-button:active {
+    background: alpha(@on_surface, 0.15);
+}
+
+button.calendar-nav-button image {
+    color: @on_surface_variant;
+}
+
+box.calendar-container {
+    padding: 10px 14px;
+}
+
+box.calendar-day-headers {
+    padding: 8px 0 6px 0;
+    border-bottom: 1px solid @outline_variant;
+    margin-bottom: 2px;
+}
+
+label.calendar-day-header {
+    color: @on_surface_variant;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px;
+    letter-spacing: 0.4px;
+}
+
+box.calendar-week {
+    padding: 2px 0;
+}
+
+label.calendar-day {
+    color: @on_surface;
+    font-size: 13px;
+    font-weight: 400;
+    padding: 8px 4px;
+    min-width: 38px;
+    border-radius: 8px;
+    transition: background 120ms ease;
+}
+
+label.calendar-day:hover {
+    background: alpha(@on_surface, 0.08);
+}
+
+label.calendar-day-empty {
+    color: transparent;
+}
+
+label.calendar-day-today {
+    background: @primary;
+    color: @on_primary;
+    font-weight: 600;
+    box-shadow: 0 2px 8px alpha(@primary, 0.35);
+}
+
+label.date-label {
+    color: @on_surface_variant;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 12px 16px 14px 16px;
+    border-top: 1px solid @outline_variant;
+    margin-top: 6px;
+}
+
+/* ==================== NOTIFICATIONS HISTORY ==================== */
+
+box.notifications-card {
+    min-width: 360px;
+}
+
+button.clear-all-button {
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 10px;
+    transition: background 150ms ease;
+}
+
+button.clear-all-button:hover {
+    background: alpha(@error, 0.12);
+}
+
+button.clear-all-button:active {
+    background: alpha(@error, 0.2);
+}
+
+label.clear-all-text {
+    color: @error;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+box.notifications-list {
+    padding: 12px;
+}
+
+box.history-notification {
+    background: @surface_container_high;
+    border-radius: 10px;
+    border: 1px solid @outline_variant;
+    padding: 10px 12px;
+    margin: 4px 0;
+    transition: all 150ms ease;
+}
+
+box.history-notification:hover {
+    background: @surface_container_highest;
+    border-color: @outline;
+}
+
+image.history-icon {
+    opacity: 0.7;
+    color: @on_surface;
+}
+
+label.history-summary {
+    color: @on_surface;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.1px;
+}
+
+label.history-body {
+    color: @on_surface_variant;
+    font-size: 12px;
+    font-weight: 400;
+    margin-top: 2px;
+}
+
+button.history-clear {
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 4px;
+    min-width: 26px;
+    min-height: 26px;
+    transition: background 150ms ease;
+}
+
+button.history-clear:hover {
+    background: alpha(@error, 0.12);
+}
+
+button.history-clear:active {
+    background: alpha(@error, 0.2);
+}
+
+button.history-clear image {
+    color: @error;
+}
+
+label.no-notifications {
+    color: @on_surface_variant;
+    font-size: 13px;
+    font-style: italic;
+    padding: 40px 20px;
+}
+
+/* ==================== MEDIA PLAYER ==================== */
+
+box.media-card {
+    min-width: 360px;
+}
+
+box.media-content {
+    padding: 16px;
+}
+
+label.no-media {
+    color: @on_surface_variant;
+    font-size: 13px;
+    font-style: italic;
+    padding: 40px 20px;
+}
+
+box.album-art {
+    background: @surface_container_high;
+    border-radius: 12px;
+    min-height: 80px;
+    min-width: 80px;
+    padding: 0;
+    box-shadow: 0 3px 12px alpha(@shadow, 0.2);
+    border: 1px solid @outline_variant;
+}
+
+image.album-art-image {
+    padding: 0;
+    border-radius: 12px;
+}
+
+image.album-art-icon {
+    opacity: 0.25;
+    color: @on_surface;
+    padding: 16px;
+}
+
+label.track-title {
+    color: @on_surface;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+}
+
+label.track-artist {
+    color: @on_surface_variant;
+    font-size: 13px;
+    font-weight: 400;
+    margin-top: 2px;
+}
+
+label.track-album {
+    color: @on_surface_variant;
+    font-size: 12px;
+    font-weight: 400;
+    margin-top: 2px;
+    opacity: 0.8;
+}
+
+box.media-controls {
+    padding: 10px 0 4px 0;
+}
+
+button.media-button {
+    background: @surface_container_high;
+    border: 1px solid @outline_variant;
+    border-radius: 50%;
+    padding: 10px;
+    transition: all 150ms ease;
+}
+
+button.media-button:hover {
+    background: @surface_container_highest;
+    border-color: @outline;
+}
+
+button.media-button:active {
+    background: alpha(@on_surface, 0.15);
+}
+
+button.media-button image {
+    color: @on_surface;
+}
+
+button.play-button {
+    background: alpha(@primary, 0.18);
+    border: 1.5px solid alpha(@primary, 0.4);
+    padding: 12px;
+    box-shadow: 0 3px 12px alpha(@primary, 0.25);
+}
+
+button.play-button:hover {
+    background: alpha(@primary, 0.25);
+    border-color: alpha(@primary, 0.5);
+    box-shadow: 0 4px 16px alpha(@primary, 0.35);
+}
+
+button.play-button:active {
+    background: alpha(@primary, 0.35);
+}
+
+button.play-button image {
+    color: @primary;
+}
+
+/* ==================== SCROLLBAR ==================== */
+
+scrolledwindow {
+    background: transparent;
+}
+
+scrolledwindow > viewport {
+    background: transparent;
+}
+
+scrollbar {
+    background: transparent;
+    border: none;
+}
+
+scrollbar slider {
+    background: alpha(@on_surface, 0.2);
+    border-radius: 4px;
+    min-width: 6px;
+    min-height: 40px;
+}
+
+scrollbar slider:hover {
+    background: alpha(@on_surface, 0.3);
+}
+
+scrollbar slider:active {
+    background: alpha(@on_surface, 0.4);
+}
+
+/* ==================== GENERAL ==================== */
+
+label {
+    color: @on_surface;
+    font-family: "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+}
+
+box {
+    background: transparent;
+}
+
+* {
+    transition: background 150ms ease,
+                border-color 150ms ease,
+                transform 120ms ease,
+                box-shadow 150ms ease,
+                opacity 120ms ease;
+}

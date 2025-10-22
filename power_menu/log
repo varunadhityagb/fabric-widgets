@@ -159,3 +159,20 @@ Return code: 0
 Stdout: '()
 '
 Successfully set profile to performance
+Setting power profile to power-saver using gdbus
+Return code: 0
+Stdout: '()
+'
+Successfully set profile to power-saver
+Could not find display settings application
+Setting power profile to balanced using gdbus
+Return code: 0
+Stdout: '()
+'
+Successfully set profile to balanced
+Setting power profile to power-saver using gdbus
+Return code: 0
+Stdout: '()
+'
+Successfully set profile to power-saver
+Could not find display settings application
