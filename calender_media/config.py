@@ -1,13 +1,28 @@
+#!/usr/bin/env python3
+"""
+Notification Center Widget
+Displays calendar, media player, and notification history with DND toggle
+"""
+
 import subprocess
+import json
 from fabric import Application
 from fabric.widgets.box import Box
 from fabric.widgets.label import Label
 from fabric.widgets.button import Button
 from fabric.widgets.image import Image
+from fabric.widgets.scrolledwindow import ScrolledWindow
 from fabric.widgets.wayland import WaylandWindow as Window
 from gi.repository import GLib
 import datetime
 import calendar
+import os
+from pathlib import Path
+
+# Storage paths
+CACHE_DIR = Path.home() / ".cache" / "fabric-notifications"
+NOTIFICATIONS_FILE = CACHE_DIR / "notifications.json"
+DND_FILE = CACHE_DIR / "dnd"
 
 class NotificationCenter(Window):
     def __init__(self, **kwargs):
@@ -16,91 +31,305 @@ class NotificationCenter(Window):
             anchor="right top",
             exclusivity="none",
             keyboard_mode="on-demand",
+            margin="70px 12px 0px 0px",
             visible=False,
             all_visible=False,
             **kwargs,
         )
-        
+
+        # Album art script path
+        self.album_art_script = "/home/varunadhityagb/dotfiles/.config/hypr/scripts/album_art.sh"
+
         # Get current date/time
         now = datetime.datetime.now()
         self.current_year = now.year
         self.current_month = now.month
         self.today = now.day
-        
-        print(f"Current date: {now.strftime('%A, %B %d, %Y')}")
-        print(f"Year: {self.current_year}, Month: {self.current_month}, Day: {self.today}")
-        
-        # Calendar Card
-        self.calendar_card = Box(
+
+        # Main scrollable container
+        self.main_viewport = Box(
+            spacing=12,
+            orientation="v",
+            style_classes=["notification-center"],
+        )
+
+        main_scroll = ScrolledWindow(
+            min_content_size=(360, 400),
+            max_content_size=(360, 800),
+            child=self.main_viewport,
+        )
+
+        # Build header with DND
+        self.header = self.build_header()
+
+        # Build all cards
+        self.calendar_card = self.build_calendar_card(now)
+        self.media_card = self.build_media_card()
+        self.notifications_card = self.build_notifications_card()
+
+        # Add to viewport
+        self.main_viewport.add(self.calendar_card)
+        self.main_viewport.add(self.media_card)
+        self.main_viewport.add(self.notifications_card)
+
+        # Main container
+        self.add(
+            Box(
+                spacing=0,
+                orientation="v",
+                children=[
+                    self.header,
+                    main_scroll,
+                ],
+            )
+        )
+
+        self.add_keybinding("escape", lambda: self.set_visible(False))
+        self.show_all()
+
+        # Update timers
+        GLib.timeout_add_seconds(2, self.update_media)
+        GLib.timeout_add_seconds(60, self.update_date)
+        GLib.timeout_add_seconds(5, self.update_notifications)
+
+        # Watch for visibility changes
+        self.connect("notify::visible", self.on_visibility_changed)
+
+    def build_header(self):
+        """Build header with DND toggle"""
+        header = Box(
+            orientation="h",
+            spacing=12,
+            style_classes=["notification-header"],
+        )
+
+        header_label = Label(
+            label="Notifications",
+            style_classes=["notification-header-label"],
+            h_expand=True,
+            h_align="start",
+        )
+
+        # DND toggle
+        dnd_enabled = DND_FILE.exists()
+
+        dnd_toggle_btn = Button(
+            style_classes=["dnd-toggle-button"],
+            on_clicked=self.toggle_dnd,
+        )
+
+        dnd_toggle_box = Box(
+            style_classes=["dnd-toggle-switch", "on" if dnd_enabled else "off"],
+            children=[
+                Box(style_classes=["dnd-toggle-indicator", "on" if dnd_enabled else "off"])
+            ]
+        )
+        dnd_toggle_btn.add(dnd_toggle_box)
+        self.dnd_toggle_box = dnd_toggle_box
+
+        dnd_label = Label(
+            label="DND",
+            style_classes=["dnd-label"],
+        )
+
+        # Clear all button
+        clear_btn = Button(
+            child=Image(icon_name="edit-clear-all-symbolic", size=16),
+            style_classes=["clear-button"],
+            on_clicked=lambda *_: self.clear_notifications(),
+            tooltip_text="Clear all notifications",
+        )
+
+        header.add(header_label)
+        header.add(dnd_label)
+        header.add(dnd_toggle_btn)
+        header.add(clear_btn)
+
+        return header
+
+    def toggle_dnd(self, *args):
+        """Toggle DND state"""
+        if DND_FILE.exists():
+            DND_FILE.unlink()
+            self.dnd_toggle_box.style_classes = ["dnd-toggle-switch", "off"]
+            for child in self.dnd_toggle_box.get_children():
+                child.style_classes = ["dnd-toggle-indicator", "off"]
+        else:
+            DND_FILE.touch()
+            self.dnd_toggle_box.style_classes = ["dnd-toggle-switch", "on"]
+            for child in self.dnd_toggle_box.get_children():
+                child.style_classes = ["dnd-toggle-indicator", "on"]
+
+    def build_calendar_card(self, now):
+        """Build calendar card"""
+        card = Box(
             orientation="v",
             spacing=0,
             style_classes=["card", "calendar-card"],
         )
-        
-        # Calendar header with navigation
-        self.calendar_header = Box(
+
+        # Header with navigation
+        header = Box(
             orientation="h",
             spacing=8,
             style_classes=["card-header"],
         )
-        
+
         prev_btn = Button(
             child=Image(icon_name="go-previous-symbolic", size=16),
             style_classes=["calendar-nav-button"],
             on_clicked=lambda *_: self.prev_month(),
         )
-        
+
         self.month_label = Label(
             label=now.strftime("%B %Y"),
             style_classes=["card-title"],
             h_expand=True,
             h_align="center",
         )
-        
+
         next_btn = Button(
             child=Image(icon_name="go-next-symbolic", size=16),
             style_classes=["calendar-nav-button"],
             on_clicked=lambda *_: self.next_month(),
         )
-        
-        self.calendar_header.add(prev_btn)
-        self.calendar_header.add(self.month_label)
-        self.calendar_header.add(next_btn)
-        
-        # Calendar grid container
+
+        header.add(prev_btn)
+        header.add(self.month_label)
+        header.add(next_btn)
+
+        # Calendar grid
         self.calendar_grid_container = Box(
             orientation="v",
             spacing=0,
             style_classes=["calendar-container"],
         )
-        
         self.build_calendar()
-        
-        # Date display - use the same 'now' variable
+
+        # Date display
         self.date_label = Label(
             label=now.strftime("%A, %B %d"),
             style_classes=["date-label"],
             h_align="center",
         )
-        
-        print(f"Date label text: {now.strftime('%A, %B %d')}")
-        
-        self.calendar_card.add(self.calendar_header)
-        self.calendar_card.add(self.calendar_grid_container)
-        self.calendar_card.add(self.date_label)
-        
-        # Media Card
-        self.media_card = Box(
+
+        card.add(header)
+        card.add(self.calendar_grid_container)
+        card.add(self.date_label)
+
+        return card
+
+    def build_calendar(self):
+        """Build calendar grid"""
+        for child in self.calendar_grid_container.get_children():
+            self.calendar_grid_container.remove(child)
+
+        # Day headers
+        day_header_box = Box(
+            orientation="h",
+            spacing=0,
+            style_classes=["calendar-day-headers"],
+            h_expand=True,
+        )
+
+        for day_name in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]:
+            day_header_box.add(Label(
+                label=day_name,
+                style_classes=["calendar-day-header"],
+                h_expand=True,
+                h_align="center",
+            ))
+
+        self.calendar_grid_container.add(day_header_box)
+
+        # Calendar days
+        cal = calendar.monthcalendar(self.current_year, self.current_month)
+        now = datetime.datetime.now()
+
+        for week in cal:
+            week_box = Box(
+                orientation="h",
+                spacing=0,
+                style_classes=["calendar-week"],
+                h_expand=True,
+            )
+
+            for day in week:
+                if day == 0:
+                    day_label = Label(
+                        label="",
+                        style_classes=["calendar-day", "calendar-day-empty"],
+                        h_expand=True,
+                        h_align="center",
+                    )
+                else:
+                    is_today = (day == now.day and
+                               self.current_month == now.month and
+                               self.current_year == now.year)
+
+                    classes = ["calendar-day"]
+                    if is_today:
+                        classes.append("calendar-day-today")
+
+                    day_label = Label(
+                        label=str(day),
+                        style_classes=classes,
+                        h_expand=True,
+                        h_align="center",
+                    )
+
+                week_box.add(day_label)
+
+            self.calendar_grid_container.add(week_box)
+
+        self.calendar_grid_container.show_all()
+
+    def prev_month(self):
+        """Previous month"""
+        self.current_month -= 1
+        if self.current_month < 1:
+            self.current_month = 12
+            self.current_year -= 1
+        self.update_calendar_display()
+
+    def next_month(self):
+        """Next month"""
+        self.current_month += 1
+        if self.current_month > 12:
+            self.current_month = 1
+            self.current_year += 1
+        self.update_calendar_display()
+
+    def update_calendar_display(self):
+        """Update calendar after navigation"""
+        date = datetime.datetime(self.current_year, self.current_month, 1)
+        self.month_label.set_label(date.strftime("%B %Y"))
+        self.build_calendar()
+
+    def update_date(self):
+        """Update date label"""
+        now = datetime.datetime.now()
+        self.date_label.set_label(now.strftime("%A, %B %d"))
+
+        if now.day != self.today:
+            self.today = now.day
+            self.current_year = now.year
+            self.current_month = now.month
+            self.month_label.set_label(now.strftime("%B %Y"))
+            self.build_calendar()
+
+        return True
+
+    def build_media_card(self):
+        """Build media player card"""
+        self.media_card_widget = Box(
             orientation="v",
             spacing=0,
             style_classes=["card", "media-card"],
         )
-        
-        # Get media info
-        self.media_info = self.get_media_info()
-        
-        # Media header
-        media_header = Box(
+
+        # Header
+        header = Box(
             orientation="h",
             spacing=8,
             style_classes=["card-header"],
@@ -113,385 +342,149 @@ class NotificationCenter(Window):
                 ),
             ]
         )
-        
-        self.media_card.add(media_header)
-        
-        # Media content
+
+        self.media_card_widget.add(header)
+
+        # Get initial media info
+        self.update_album_art()
+        self.media_info = self.get_media_info()
+        self.last_art_url = self.media_info.get('metadata', {}).get('art_url', '')
+
         if self.media_info['playing']:
-            self.media_content = self.create_media_content()
-            self.media_card.add(self.media_content)
+            self.media_card_widget.add(self.create_media_content())
         else:
-            no_media = Label(
+            self.media_card_widget.add(Label(
                 label="No media playing",
                 style_classes=["no-media"],
+            ))
+
+        return self.media_card_widget
+
+    def on_visibility_changed(self, widget, param):
+        """Update when visibility changes"""
+        if self.get_visible():
+            self.update_album_art()
+            GLib.timeout_add(300, self.force_media_update)
+            self.update_notifications_display()
+
+    def force_media_update(self):
+        """Force media update"""
+        new_info = self.get_media_info()
+        if new_info != self.media_info:
+            self.media_info = new_info
+            self.rebuild_media_card()
+        return False
+
+    def update_album_art(self):
+        """Run album art script"""
+        try:
+            subprocess.Popen(
+                ["bash", self.album_art_script],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL
             )
-            self.media_card.add(no_media)
-        
-        # Main container with transparent background
-        self.add(
-            Box(
-                spacing=12,
-                orientation="v",
-                style_classes=["notification-center"],
-                children=[
-                    self.calendar_card,
-                    self.media_card,
-                ],
-            )
-        )
-        
-        self.add_keybinding("escape", lambda: self.application.quit())
-        self.show_all()
-        
-        # Update media info every 2 seconds
-        GLib.timeout_add_seconds(2, self.update_media)
-        
-        # Update date display daily
-        GLib.timeout_add_seconds(60, self.update_date)
-
-    def update_date(self):
-        """Update the current date"""
-        now = datetime.datetime.now()
-        old_day = self.today
-        
-        self.current_year = now.year
-        self.current_month = now.month
-        self.today = now.day
-        
-        # Update date label
-        self.date_label.set_label(now.strftime("%A, %B %d"))
-        
-        # If day changed, rebuild calendar to update "today" highlight
-        if old_day != self.today:
-            self.month_label.set_label(now.strftime("%B %Y"))
-            self.build_calendar()
-        
-        return True
-
-    def build_calendar(self):
-        """Build the calendar grid"""
-        # Clear existing calendar
-        for child in self.calendar_grid_container.get_children():
-            self.calendar_grid_container.remove(child)
-        
-        # Day headers (Sun, Mon, Tue, etc.)
-        day_header_box = Box(
-            orientation="h",
-            spacing=0,
-            style_classes=["calendar-day-headers"],
-            h_expand=True,
-        )
-        
-        day_names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-        for day_name in day_names:
-            day_label = Label(
-                label=day_name,
-                style_classes=["calendar-day-header"],
-                h_expand=True,
-                h_align="center",
-            )
-            day_header_box.add(day_label)
-        
-        self.calendar_grid_container.add(day_header_box)
-        
-        # Get calendar data
-        cal = calendar.monthcalendar(self.current_year, self.current_month)
-        
-        # Get actual current date for comparison
-        now = datetime.datetime.now()
-        
-        # Build weeks
-        for week in cal:
-            week_box = Box(
-                orientation="h",
-                spacing=0,
-                style_classes=["calendar-week"],
-                h_expand=True,
-            )
-            
-            for day in week:
-                if day == 0:
-                    # Empty day
-                    day_label = Label(
-                        label="",
-                        style_classes=["calendar-day", "calendar-day-empty"],
-                        h_expand=True,
-                        h_align="center",
-                    )
-                else:
-                    # Check if it's today - use actual current date
-                    is_today = (day == now.day and 
-                               self.current_month == now.month and 
-                               self.current_year == now.year)
-                    
-                    classes = ["calendar-day"]
-                    if is_today:
-                        classes.append("calendar-day-today")
-                    
-                    day_label = Label(
-                        label=str(day),
-                        style_classes=classes,
-                        h_expand=True,
-                        h_align="center",
-                    )
-                
-                week_box.add(day_label)
-            
-            self.calendar_grid_container.add(week_box)
-        
-        self.calendar_grid_container.show_all()
-
-    def prev_month(self):
-        """Go to previous month"""
-        self.current_month -= 1
-        if self.current_month < 1:
-            self.current_month = 12
-            self.current_year -= 1
-        
-        self.update_calendar_display()
-
-    def next_month(self):
-        """Go to next month"""
-        self.current_month += 1
-        if self.current_month > 12:
-            self.current_month = 1
-            self.current_year += 1
-        
-        self.update_calendar_display()
-
-    def update_calendar_display(self):
-        """Update calendar display after navigation"""
-        date = datetime.datetime(self.current_year, self.current_month, 1)
-        self.month_label.set_label(date.strftime("%B %Y"))
-        self.build_calendar()
+        except Exception as e:
+            print(f"Error running album art script: {e}")
 
     def get_media_info(self):
-        """Get current media player information using playerctl"""
+        """Get media player info"""
         try:
-            # Get player status
             status_result = subprocess.run(
                 ["playerctl", "status"],
                 capture_output=True,
                 text=True,
                 timeout=1
             )
-            
+
             if status_result.returncode != 0:
                 return {'playing': False}
-            
+
             status = status_result.stdout.strip()
-            
-            # Get metadata
             metadata = {}
-            
-            # Title
-            title_result = subprocess.run(
-                ["playerctl", "metadata", "title"],
-                capture_output=True,
-                text=True,
-                timeout=1
-            )
-            metadata['title'] = title_result.stdout.strip() if title_result.returncode == 0 else "Unknown"
-            
-            # Artist
-            artist_result = subprocess.run(
-                ["playerctl", "metadata", "artist"],
-                capture_output=True,
-                text=True,
-                timeout=1
-            )
-            metadata['artist'] = artist_result.stdout.strip() if artist_result.returncode == 0 else "Unknown Artist"
-            
-            # Album
-            album_result = subprocess.run(
-                ["playerctl", "metadata", "album"],
-                capture_output=True,
-                text=True,
-                timeout=1
-            )
-            metadata['album'] = album_result.stdout.strip() if album_result.returncode == 0 else ""
-            
-            # Album art URL
-            # art_result = subprocess.run(
-            #     ["playerctl", "metadata", "mpris:artUrl"],
-            #     capture_output=True,
-            #     text=True,
-            #     timeout=1
-            # )
-            # metadata['art_url'] = art_result.stdout.strip() if art_result.returncode == 0 else ""
-            metadata['art_url'] = "file:///tmp/cover.jpeg"
-            
-            # Player name
-            player_result = subprocess.run(
-                ["playerctl", "metadata", "playerName"],
-                capture_output=True,
-                text=True,
-                timeout=1
-            )
-            metadata['player'] = player_result.stdout.strip() if player_result.returncode == 0 else "Media Player"
-            
-            # Position and length
-            position_result = subprocess.run(
-                ["playerctl", "position"],
-                capture_output=True,
-                text=True,
-                timeout=1
-            )
-            
-            length_result = subprocess.run(
-                ["playerctl", "metadata", "mpris:length"],
-                capture_output=True,
-                text=True,
-                timeout=1
-            )
-            
-            if position_result.returncode == 0 and length_result.returncode == 0:
-                try:
-                    position = float(position_result.stdout.strip())
-                    length = float(length_result.stdout.strip()) / 1000000  # Convert to seconds
-                    metadata['position'] = position
-                    metadata['length'] = length
-                    metadata['progress'] = (position / length * 100) if length > 0 else 0
-                except:
-                    metadata['position'] = 0
-                    metadata['length'] = 0
-                    metadata['progress'] = 0
-            else:
-                metadata['position'] = 0
-                metadata['length'] = 0
-                metadata['progress'] = 0
-            
+
+            for field, cmd in [
+                ('title', 'title'),
+                ('artist', 'artist'),
+                ('album', 'album'),
+                ('art_url', 'mpris:artUrl'),
+            ]:
+                result = subprocess.run(
+                    ["playerctl", "metadata", cmd],
+                    capture_output=True,
+                    text=True,
+                    timeout=1
+                )
+                metadata[field] = result.stdout.strip() if result.returncode == 0 else ""
+
             return {
                 'playing': True,
                 'status': status,
                 'metadata': metadata
             }
-            
-        except Exception as e:
-            print(f"Error getting media info: {e}")
+        except:
             return {'playing': False}
-
-    def format_time(self, seconds):
-        """Format seconds into MM:SS"""
-        minutes = int(seconds // 60)
-        secs = int(seconds % 60)
-        return f"{minutes}:{secs:02d}"
 
     def create_media_content(self):
         """Create media player content"""
         metadata = self.media_info['metadata']
         status = self.media_info['status']
-        
-        content_box = Box(
-            orientation="v",
-            spacing=12,
-            style_classes=["media-content"],
-        )
 
-        group_box = Box(
-            orientation="h",
-            spacing=20,
-            style_classes=["media-content"],
-        )
-        
-        # Album art - try to load actual image or show placeholder
-        album_art_box = Box(
-            style_classes=["album-art"],
-            h_align="center",
-        )
-        
+        content = Box(orientation="v", spacing=12, style_classes=["media-content"])
+        group = Box(orientation="h", spacing=20, style_classes=["media-content"])
+
+        # Album art
+        art_box = Box(style_classes=["album-art"], h_align="center")
         art_path = "/tmp/cover.jpeg"
-        try:
-            album_art_image = Image(
-                image_file=art_path,
-                size=120,
-                style_classes=["album-art-image"],
-            )
-            album_art_box.add(album_art_image)
-        except:
-            album_art_placeholder = Image(
-                icon_name="multimedia-player-symbolic",
-                size=64,
-                style_classes=["album-art-icon"],
-            )
-            album_art_box.add(album_art_placeholder)
-        
+
+        if os.path.exists(art_path) and os.path.getsize(art_path) > 0:
+            try:
+                art_box.add(Image(image_file=art_path, size=120, style_classes=["album-art-image"]))
+            except:
+                art_box.add(Image(icon_name="multimedia-player-symbolic", size=64, style_classes=["album-art-icon"]))
+        else:
+            art_box.add(Image(icon_name="multimedia-player-symbolic", size=64, style_classes=["album-art-icon"]))
+
         # Track info
         track_info = Box(
             orientation="v",
             spacing=4,
+            v_align="center",
             children=[
-                Label(
-                    label=metadata['title'][:50],  # Truncate long titles
-                    style_classes=["track-title"],
-                    h_align="center",
-                ),
-                Label(
-                    label=metadata['artist'][:40],
-                    style_classes=["track-artist"],
-                    h_align="center",
-                ),
-            ],
-            v_align = "center",
+                Label(label=metadata['title'][:50], style_classes=["track-title"], h_align="center"),
+                Label(label=metadata['artist'][:40], style_classes=["track-artist"], h_align="center"),
+            ]
+        )
 
-        )
-        
         if metadata['album']:
-            track_info.add(Label(
-                label=metadata['album'][:40],
-                style_classes=["track-album"],
-                h_align="center",
-            ))
-        
-        
-        # Media controls
-        controls = Box(
-            orientation="h",
-            spacing=16,
-            h_align="center",
-            style_classes=["media-controls"],
-        )
-        
-        prev_btn = Button(
-            child=Image(
-                icon_name="media-skip-backward-symbolic",
-                size=24,
-            ),
+            track_info.add(Label(label=metadata['album'][:40], style_classes=["track-album"], h_align="center"))
+
+        # Controls
+        controls = Box(orientation="h", spacing=16, h_align="center", style_classes=["media-controls"])
+
+        play_icon = "media-playback-pause-symbolic" if status == "Playing" else "media-playback-start-symbolic"
+
+        controls.add(Button(
+            child=Image(icon_name="media-skip-backward-symbolic", size=24),
             style_classes=["media-button"],
             on_clicked=lambda *_: self.media_previous(),
-        )
-        
-        # Play/Pause button
-        play_icon = "media-playback-pause-symbolic" if status == "Playing" else "media-playback-start-symbolic"
-        play_btn = Button(
-            child=Image(
-                icon_name=play_icon,
-                size=32,
-            ),
+        ))
+        controls.add(Button(
+            child=Image(icon_name=play_icon, size=32),
             style_classes=["media-button", "play-button"],
             on_clicked=lambda *_: self.media_play_pause(),
-        )
-        
-        next_btn = Button(
-            child=Image(
-                icon_name="media-skip-forward-symbolic",
-                size=24,
-            ),
+        ))
+        controls.add(Button(
+            child=Image(icon_name="media-skip-forward-symbolic", size=24),
             style_classes=["media-button"],
             on_clicked=lambda *_: self.media_next(),
-        )
-        
-        controls.add(prev_btn)
-        controls.add(play_btn)
-        controls.add(next_btn)
-        
-        # Add all elements
-        group_box.add(album_art_box)
-        group_box.add(track_info)
-        content_box.add(group_box)
-        content_box.add(controls)
-        
-        return content_box
+        ))
+
+        group.add(art_box)
+        group.add(track_info)
+        content.add(group)
+        content.add(controls)
+
+        return content
 
     def media_play_pause(self):
         """Toggle play/pause"""
@@ -505,7 +498,8 @@ class NotificationCenter(Window):
         """Next track"""
         try:
             subprocess.run(["playerctl", "next"], timeout=1)
-            GLib.timeout_add(200, self.update_media)
+            self.update_album_art()
+            GLib.timeout_add(500, self.update_media)
         except:
             pass
 
@@ -513,46 +507,250 @@ class NotificationCenter(Window):
         """Previous track"""
         try:
             subprocess.run(["playerctl", "previous"], timeout=1)
-            GLib.timeout_add(200, self.update_media)
+            self.update_album_art()
+            GLib.timeout_add(500, self.update_media)
         except:
             pass
 
     def update_media(self):
-        """Update media information"""
+        """Update media info"""
         new_info = self.get_media_info()
-        
-        # Only rebuild if playing status changed or metadata changed significantly
+
+        should_rebuild = False
+
         if new_info['playing'] != self.media_info['playing']:
-            self.media_info = new_info
-            self.rebuild_media_card()
+            should_rebuild = True
         elif new_info['playing']:
             old_title = self.media_info['metadata'].get('title', '')
             new_title = new_info['metadata'].get('title', '')
+            old_status = self.media_info.get('status', '')
+            new_status = new_info.get('status', '')
+
             if old_title != new_title:
-                self.media_info = new_info
-                self.rebuild_media_card()
-        
+                self.update_album_art()
+                should_rebuild = True
+            elif old_status != new_status:
+                should_rebuild = True
+
+        if should_rebuild:
+            self.media_info = new_info
+            self.rebuild_media_card()
+
         return True
 
     def rebuild_media_card(self):
-        """Rebuild media card content"""
-        # Remove old content (keep header)
-        children = self.media_card.get_children()
+        """Rebuild media card"""
+        children = self.media_card_widget.get_children()
         if len(children) > 1:
-            self.media_card.remove(children[1])
-        
-        # Add new content
+            self.media_card_widget.remove(children[1])
+
         if self.media_info['playing']:
-            self.media_content = self.create_media_content()
-            self.media_card.add(self.media_content)
+            self.media_card_widget.add(self.create_media_content())
         else:
-            no_media = Label(
+            self.media_card_widget.add(Label(
                 label="No media playing",
                 style_classes=["no-media"],
+            ))
+
+        self.media_card_widget.show_all()
+
+    def build_notifications_card(self):
+        """Build notifications list card"""
+        self.notifications_card_widget = Box(
+            orientation="v",
+            spacing=0,
+            style_classes=["card", "notifications-card"],
+        )
+
+        # Header
+        header = Box(
+            orientation="h",
+            spacing=8,
+            style_classes=["card-header"],
+            children=[
+                Label(
+                    label="History",
+                    style_classes=["card-title"],
+                    h_expand=True,
+                    h_align="start",
+                ),
+            ]
+        )
+
+        self.notifications_card_widget.add(header)
+
+        # Scrollable notifications list
+        self.notifications_viewport = Box(
+            orientation="v",
+            spacing=8,
+        )
+
+        notifications_scroll = ScrolledWindow(
+            min_content_size=(340, 150),
+            max_content_size=(340, 300),
+            child=self.notifications_viewport,
+        )
+
+        self.notifications_card_widget.add(notifications_scroll)
+
+        # Load initial notifications
+        self.update_notifications_display()
+
+        return self.notifications_card_widget
+
+    def load_notifications(self):
+        """Load notifications from file"""
+        try:
+            if NOTIFICATIONS_FILE.exists():
+                with open(NOTIFICATIONS_FILE, 'r') as f:
+                    data = json.load(f)
+                    return data.get('notifications', [])
+        except Exception as e:
+            print(f"Error loading notifications: {e}")
+        return []
+
+    def update_notifications_display(self):
+        """Update notifications list display"""
+        # Clear existing
+        for child in self.notifications_viewport.get_children():
+            self.notifications_viewport.remove(child)
+
+        notifications = self.load_notifications()
+
+        if not notifications:
+            self.notifications_viewport.add(Label(
+                label="No notifications",
+                style_classes=["no-notifications"],
+            ))
+        else:
+            for notif in notifications[:20]:  # Show last 20
+                self.notifications_viewport.add(self.create_notification_item(notif))
+
+        self.notifications_viewport.show_all()
+
+    def create_notification_item(self, notif):
+        """Create a notification list item"""
+        item = Box(
+            orientation="v",
+            spacing=4,
+            style_classes=["notification-item"],
+        )
+
+        # Header with app name and time
+        header = Box(
+            orientation="h",
+            spacing=8,
+        )
+
+        # App icon
+        if notif.get('app_icon'):
+            try:
+                header.add(Image(
+                    icon_name=notif['app_icon'],
+                    size=16,
+                    style_classes=["notification-app-icon"],
+                ))
+            except:
+                header.add(Image(
+                    icon_name="dialog-information-symbolic",
+                    size=16,
+                    style_classes=["notification-app-icon"],
+                ))
+
+        # App name
+        header.add(Label(
+            label=notif.get('app_name', 'Unknown'),
+            style_classes=["notification-app-name"],
+            h_expand=True,
+            h_align="start",
+        ))
+
+        # Timestamp
+        try:
+            timestamp = datetime.datetime.fromisoformat(notif['timestamp'])
+            time_str = timestamp.strftime("%H:%M")
+        except:
+            time_str = ""
+
+        header.add(Label(
+            label=time_str,
+            style_classes=["notification-time"],
+        ))
+
+        # Close button
+        close_btn = Button(
+            child=Image(icon_name="window-close-symbolic", size=12),
+            style_classes=["notification-close"],
+            on_clicked=lambda *_: self.remove_notification(notif['id']),
+        )
+        header.add(close_btn)
+
+        # Summary
+        summary = Label(
+            label=notif.get('summary', ''),
+            style_classes=["notification-summary"],
+            h_align="start",
+            wrap=True,
+            max_width_chars=50,
+        )
+
+        # Body (if exists)
+        body = None
+        if notif.get('body'):
+            body = Label(
+                label=notif['body'][:100],  # Truncate long bodies
+                style_classes=["notification-body"],
+                h_align="start",
+                wrap=True,
+                max_width_chars=50,
             )
-            self.media_card.add(no_media)
-        
-        self.media_card.show_all()
+
+        item.add(header)
+        item.add(summary)
+        if body:
+            item.add(body)
+
+        return item
+
+    def remove_notification(self, notif_id):
+        """Remove a notification"""
+        try:
+            if NOTIFICATIONS_FILE.exists():
+                with open(NOTIFICATIONS_FILE, 'r') as f:
+                    data = json.load(f)
+
+                notifications = data.get('notifications', [])
+                notifications = [n for n in notifications if n['id'] != notif_id]
+
+                data['notifications'] = notifications
+
+                with open(NOTIFICATIONS_FILE, 'w') as f:
+                    json.dump(data, f, indent=2)
+
+                self.update_notifications_display()
+        except Exception as e:
+            print(f"Error removing notification: {e}")
+
+    def update_notifications(self):
+        """Periodic notification update"""
+        self.update_notifications_display()
+        return True
+
+    def clear_notifications(self):
+        """Clear all notifications"""
+        try:
+            if NOTIFICATIONS_FILE.exists():
+                with open(NOTIFICATIONS_FILE, 'r') as f:
+                    data = json.load(f)
+
+                data['notifications'] = []
+
+                with open(NOTIFICATIONS_FILE, 'w') as f:
+                    json.dump(data, f, indent=2)
+
+                self.update_notifications_display()
+        except Exception as e:
+            print(f"Error clearing notifications: {e}")
 
 
 if __name__ == "__main__":
