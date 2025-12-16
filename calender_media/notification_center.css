@@ -1,47 +1,51 @@
 @import "/home/varunadhityagb/dotfiles/.config/waybar/colors.css";
 
-/* Main Window - Transparent */
+/* ───────── Window ───────── */
 window {
     background: transparent;
 }
 
-/* Notification Center Container - Transparent */
-box.notification-center {
-    background: transparent;
-    padding: 12px;
-}
-
-/* Card Styling */
+/* ───────── Card ───────── */
 box.card {
-    background: alpha(@surface_container, 0.95);
-    border-radius: 16px;
-    border: 1px solid @outline_variant;
-    padding: 0;
-    margin: 6px 0;
-    box-shadow: 0 8px 32px @shadow;
+    background: alpha(@surface_container, 0.1);
+    margin: 4px;
+    border-radius: 8px;
+    box-shadow: 0px 0px 3px rgba(0, 0, 0, 0.34);
+    border-style: none;
+    border-bottom-style: solid;
+    border-top-style: solid;
+    border-bottom-color: alpha(@primary_fixed, 0.35);
+    border-top-color: alpha(@primary_fixed, 0.75);
+    border-width: 1px;
 }
 
-/* Card Header */
-box.card-header {
-    padding: 16px 18px 12px 18px;
-    border-bottom: 1px solid @outline_variant;
-}
-
-/* Card Title */
-label.card-title {
-    color: @on_surface;
-    font-size: 15px;
-    font-weight: 600;
-    font-family: "SF Pro Text", "Segoe UI", sans-serif;
-    letter-spacing: -0.2px;
-}
-
-/* Calendar Card Specific */
+/* Calendar Card */
 box.calendar-card {
     min-width: 340px;
 }
 
-/* Calendar Navigation Buttons */
+/* ───────── Header ───────── */
+box.card-header {
+    padding: 16px 18px 12px 18px;
+    border-style: none;
+    border-bottom-style: solid;
+    border-top-style: solid;
+    border-bottom-color: alpha(@primary_fixed, 0.15);
+    border-top-color: alpha(@primary_fixed, 0.45);
+    border-width: 1px;
+    box-shadow: 0px 0px 3px rgba(0, 0, 0, 0.34);
+    margin: 4px;
+    border-radius: 8px;
+}
+
+label.card-title {
+    color: @on_surface;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+}
+
+/* Navigation buttons */
 button.calendar-nav-button {
     background: transparent;
     border: none;
@@ -49,7 +53,7 @@ button.calendar-nav-button {
     padding: 6px 10px;
     min-width: 36px;
     min-height: 36px;
-    transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition: background 200ms ease;
 }
 
 button.calendar-nav-button:hover {
@@ -64,12 +68,21 @@ button.calendar-nav-button image {
     color: @on_surface_variant;
 }
 
-/* Calendar Container */
+/* ───────── Calendar Grid ───────── */
 box.calendar-container {
     padding: 12px 16px;
+    border-style: none;
+    border-bottom-style: solid;
+    border-top-style: solid;
+    border-bottom-color: alpha(@primary_fixed, 0.15);
+    border-top-color: alpha(@primary_fixed, 0.45);
+    border-width: 1px;
+    box-shadow: 0px 0px 3px rgba(0, 0, 0, 0.34);
+    margin: 4px;
+    border-radius: 8px;
 }
 
-/* Calendar Day Headers */
+/* Day headers */
 box.calendar-day-headers {
     padding: 10px 0 8px 0;
     border-bottom: 1px solid @outline_variant;
@@ -80,24 +93,22 @@ label.calendar-day-header {
     color: @on_surface_variant;
     font-size: 11px;
     font-weight: 600;
-    padding: 4px;
     letter-spacing: 0.5px;
 }
 
-/* Calendar Week Row */
+/* Weeks */
 box.calendar-week {
     padding: 2px 0;
 }
 
-/* Calendar Day */
+/* Days */
 label.calendar-day {
     color: @on_surface;
     font-size: 14px;
-    font-weight: 400;
     padding: 10px 4px;
     min-width: 40px;
     border-radius: 8px;
-    transition: all 150ms ease;
+    transition: background 150ms ease;
 }
 
 label.calendar-day:hover {
@@ -115,141 +126,28 @@ label.calendar-day-today {
     box-shadow: 0 2px 8px alpha(@primary, 0.4);
 }
 
-/* Date Label */
+/* ───────── Footer ───────── */
 label.date-label {
     color: @on_surface_variant;
     font-size: 13px;
     font-weight: 500;
     padding: 14px 18px 18px 18px;
-    border-top: 1px solid @outline_variant;
-    margin-top: 8px;
+    border-style: none;
+    border-bottom-style: solid;
+    border-top-style: solid;
+    border-bottom-color: alpha(@primary_fixed, 0.15);
+    border-top-color: alpha(@primary_fixed, 0.45);
+    border-width: 1px;
+    box-shadow: 0px 0px 3px rgba(0, 0, 0, 0.34);
+    margin: 4px;
+    border-radius: 8px;
 }
 
-/* Media Card Specific */
-box.media-card {
-    min-width: 340px;
-}
-
-/* Media Content */
-box.media-content {
-    padding: 20px;
-}
-
-/* No Media Label */
-label.no-media {
-    color: @on_surface_variant;
-    font-size: 14px;
-    padding: 50px 20px;
-    font-style: italic;
-}
-
-/* Album Art */
-box.album-art {
-    background: @surface_container_high;
-    border-radius: 16px;
-    min-height: 140px;
-    min-width: 140px;
-    padding: 0;
-    box-shadow: 0 4px 20px @shadow;
-    border: 1px solid @outline_variant;
-}
-
-image.album-art-image {
-    padding: 20px;
-    border-radius: 16px;
-}
-
-image.album-art-icon {
-    opacity: 0.25;
-    color: @on_surface;
-    padding: 38px;
-}
-
-/* Track Info */
-label.track-title {
-    color: @on_surface;
-    font-size: 16px;
-    font-weight: 600;
-    margin-top: 12px;
-    letter-spacing: -0.3px;
-}
-
-label.track-artist {
-    color: @on_surface_variant;
-    font-size: 14px;
-    font-weight: 400;
-    margin-top: 2px;
-}
-
-label.track-album {
-    color: @on_surface_variant;
-    font-size: 13px;
-    font-weight: 400;
-    margin-top: 4px;
-}
-
-/* Media Controls */
-box.media-controls {
-    padding: 12px 0 4px 0;
-}
-
-/* Media Buttons */
-button.media-button, button.play-button {
-    background: @surface_container_high;
-    border: 1px solid @outline_variant;
-    border-radius: 50%;
-    padding: 12px;
-    transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-button.media-button:hover {
-    background: @surface_container_highest;
-    border-color: @outline;
-}
-
-button.media-button:active {
-    background: alpha(@on_surface, 0.2);
-}
-
-button.media-button image {
-    color: @on_surface;
-}
-
-/* Play Button - Larger and More Prominent */
-button.play-button {
-    background: alpha(@primary, 0.2);
-    border: 1.5px solid alpha(@primary, 0.4);
-    box-shadow: 0 4px 16px alpha(@primary, 0.3);
-}
-
-button.play-button:hover {
-    background: alpha(@primary, 0.3);
-    border-color: alpha(@primary, 0.5);
-    box-shadow: 0 6px 20px alpha(@primary, 0.4);
-}
-
-button.play-button:active {
-    background: alpha(@primary, 0.4);
-}
-
-button.play-button image {
-    color: @primary;
-}
-
-/* General Styles */
+/* ───────── Defaults ───────── */
 label {
-    color: @on_surface;
     font-family: "SF Pro Text", "Inter", "Segoe UI", sans-serif;
 }
 
 box {
     background: transparent;
-}
-
-/* Smooth animations */
-* {
-    transition: background 200ms ease, 
-                border-color 200ms ease,
-                transform 150ms ease,
-                box-shadow 200ms ease;
 }

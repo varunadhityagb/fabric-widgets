@@ -19,7 +19,7 @@ class PowerMenu(Window):
             anchor="top right",
             exclusivity="none",
             keyboard_mode="on-demand",
-            margin="0px 12px 0px 0px",
+            margin="2px 12px 0px 0px",
             visible=False,
             all_visible=False,
             **kwargs,
@@ -40,27 +40,9 @@ class PowerMenu(Window):
         # Get battery info
         battery_info = self.get_battery_info()
         
-        # Display info
-        display_name = self.get_display_name()
-        
         # Battery header and info (only show if battery exists)
         battery_widgets = []
         if battery_info['has_battery']:
-            battery_header = Box(
-                orientation="h",
-                spacing=12,
-                style_classes=["power-header"],
-                children=[
-                    Label(
-                        label="Battery",
-                        style_classes=["power-header-label"],
-                        h_expand=True,
-                        h_align="start",
-                    ),
-                ]
-            )
-            battery_widgets.append(battery_header)
-            
             # Battery status info
             battery_status_box = Box(
                 orientation="h",
@@ -107,14 +89,7 @@ class PowerMenu(Window):
                 ),
             ]
         )
-        
-        # Display name label
-        self.display_label = Label(
-            label=display_name,
-            style_classes=["display-name"],
-            h_align="start",
-        )
-        
+
         # Brightness section
         self.brightness_box = Box(
             orientation="v",
@@ -188,25 +163,14 @@ class PowerMenu(Window):
         # Update active profile button
         self.update_profile_buttons()
         
-        # Display Settings button
-        self.settings_button = Button(
-            label="Display Settings...",
-            style_classes=["settings-button"],
-            h_align="start",
-            on_clicked=lambda *_: self.open_display_settings(),
-        )
-        
         # Build main container with battery widgets if available
         main_children = []
         if battery_widgets:
             main_children.extend(battery_widgets)
         
         main_children.extend([
-            self.header,
-            self.display_label,
             self.brightness_box,
-            self.profile_box,
-            self.settings_button,
+            self.profile_box
         ])
         
         # Main container
@@ -613,26 +577,6 @@ class PowerMenu(Window):
                 button.style_classes = ["profile-button", "active"]
             else:
                 button.style_classes = ["profile-button"]
-
-    def open_display_settings(self):
-        """Open display settings"""
-        try:
-            commands = [
-                ["gnome-control-center", "display"],
-                ["systemsettings", "kcm_kscreen"],
-                ["xfce4-display-settings"],
-            ]
-            
-            for cmd in commands:
-                try:
-                    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                    return
-                except FileNotFoundError:
-                    continue
-            
-            print("Could not find display settings application")
-        except Exception as e:
-            print(f"Error opening settings: {e}")
 
 
 if __name__ == "__main__":

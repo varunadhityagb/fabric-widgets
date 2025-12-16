@@ -18,7 +18,7 @@ class SoundMenu(Window):
             anchor="top right",
             exclusivity="none",
             keyboard_mode="on-demand",
-            margin="0px 12px 0px 0px",
+            margin="2px 12px 0px 0px",
             visible=False,
             all_visible=False,
             **kwargs,
@@ -188,7 +188,7 @@ class SoundMenu(Window):
         self.settings_button = Button(
             label="Sound Settings...",
             style_classes=["settings-button"],
-            h_align="start",
+            h_align="center",
             on_clicked=lambda *_: self.open_sound_settings(),
         )
 
@@ -599,15 +599,13 @@ class SoundMenu(Window):
         """Open system sound settings"""
         try:
             commands = [
-                ["gnome-control-center", "sound"],
-                ["systemsettings", "kcm_pulseaudio"],
                 ["pavucontrol"],
-                ["xfce4-mixer"],
             ]
 
             for cmd in commands:
                 try:
                     subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    self.application.quit()
                     return
                 except FileNotFoundError:
                     continue

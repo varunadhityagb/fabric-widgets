@@ -25,6 +25,7 @@ class BluetoothWidget(Window):
             layer="top",
             anchor="top right",
             exclusivity="none",
+            margin="2px 12px 0px 0px",
             keyboard_mode="on-demand",
             visible=False,
             all_visible=False,
@@ -148,9 +149,10 @@ class BluetoothWidget(Window):
     def build_search(self):
         """Build search entry"""
         search_entry = Entry(
-            placeholder_text="Search Devices...",
-            on_changed=self.on_search_changed,
+            placeholder="Search Devices...",
+            h_expand=True
         )
+
         self.search_entry = search_entry
         return search_entry
 
@@ -359,6 +361,7 @@ class BluetoothWidget(Window):
         settings_button = Button(
             label="Bluetooth Settings...",
             style_classes="settings-button",
+            h_align="center",
             on_clicked=lambda *_: self.open_settings(),
         )
         return settings_button
@@ -366,7 +369,8 @@ class BluetoothWidget(Window):
     def open_settings(self):
         """Open bluetooth settings"""
         import subprocess
-        subprocess.Popen(["gnome-control-center", "bluetooth"])
+        subprocess.Popen(["blueman-manager"])
+        self.application.quit()
 
     def toggle_bluetooth(self, *args):
         """Toggle bluetooth on/off"""

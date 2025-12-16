@@ -2,10 +2,16 @@
 
 /* Main Window Styling */
 window {
-    background: alpha(@surface_container, 0.9);
-    border-radius: 14px;
-    border: 1px solid alpha(@outline_variant, 0.5);
-    padding-right: 100px;
+    padding: 16px;
+    margin: 8px 12px;
+    background: alpha(@surface_contianer, 0.2);
+    border-radius: 8px;
+    border-style: none;
+    border-bottom-style: solid;
+    border-top-style: solid;
+    border-bottom-color: alpha(@primary_fixed, 0.35);
+    border-top-color: alpha(@primary_fixed, 0.75);
+    border-width: 1px;
 }
 
 /* Main Container */
@@ -21,8 +27,16 @@ box.power-header {
 
 /* Battery Status Section */
 box.battery-status {
-    padding: 12px 16px 16px 16px;
-    border-bottom: 1px solid @outline_variant;
+    padding: 16px;
+    margin: 8px 12px;
+    background: alpha(@surface_contianer, 0.2);
+    border-radius: 8px;
+    border-style: none;
+    border-bottom-style: solid;
+    border-top-style: solid;
+    border-bottom-color: alpha(@primary_fixed, 0.35);
+    border-top-color: alpha(@primary_fixed, 0.75);
+    border-width: 1px;
 }
 
 /* Battery Icon */
@@ -66,8 +80,14 @@ label.display-name {
 box.control-section {
     padding: 16px;
     margin: 8px 12px;
-    background: @surface_container_high;
-    border-radius: 12px;
+    background: alpha(@surface_contianer, 0.2);
+    border-radius: 8px;
+    border-style: none;
+    border-bottom-style: solid;
+    border-top-style: solid;
+    border-bottom-color: alpha(@primary_fixed, 0.35);
+    border-top-color: alpha(@primary_fixed, 0.75);
+    border-width: 1px;
 }
 
 /* Section Icon */
@@ -125,11 +145,17 @@ box.profile-buttons {
 
 /* Profile Button */
 button.profile-button {
-    background: @surface_container_high;
-    border: 1px solid @outline_variant;
-    border-radius: 20px;
+    background: alpha(@surface_container_high, 0.2);
     padding: 16px 12px;
     transition: all 150ms ease;
+
+    border-radius: 8px;
+    border-style: none;
+    border-bottom-style: solid;
+    border-top-style: solid;
+    border-bottom-color: alpha(@primary_fixed, 0.35);
+    border-top-color: alpha(@primary_fixed, 0.75);
+    border-width: 1px;
 }
 
 button.profile-button:hover {
@@ -176,26 +202,6 @@ label.profile-label {
 button.profile-button.active label.profile-label {
     color: @primary;
     font-weight: 600;
-}
-
-/* Settings Button at Bottom */
-button.settings-button {
-    background: transparent;
-    border: none;
-    border-top: 1px solid @outline_variant;
-    border-radius: 0 0 14px 14px;
-    padding: 12px 16px;
-    color: @on_surface;
-    font-size: 13px;
-    margin: 8px 0 0 0;
-}
-
-button.settings-button:hover {
-    background: alpha(@on_surface, 0.08);
-}
-
-button.settings-button:active {
-    background: alpha(@on_surface, 0.12);
 }
 
 /* General Label Styling */

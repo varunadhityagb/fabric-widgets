@@ -21,7 +21,7 @@ class WifiMenu(Window):
             anchor="top right",
             exclusivity="none",
             keyboard_mode="on-demand",
-            margin="0px 12px 0px 0px",
+            margin="2px 12px 0px 0px",
             visible=False,
             all_visible=False,
             **kwargs,
@@ -54,7 +54,7 @@ class WifiMenu(Window):
 
         self.scrolled_window = ScrolledWindow(
             min_content_size=(300, 320),
-            max_content_size=(300, 400),
+            max_content_size=(420, 420),
             child=self.viewport,
         )
 
@@ -118,7 +118,7 @@ class WifiMenu(Window):
                         label="Wi-Fi Settings...",
                         name="settings-button",
                         style_classes=["settings-button"],
-                        h_align="start",
+                        h_align="center",
                         on_clicked=lambda *_: self.open_wifi_settings(),
                     ),
                 ],

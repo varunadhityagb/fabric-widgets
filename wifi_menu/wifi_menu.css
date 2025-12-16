@@ -2,7 +2,7 @@
 
 /* Main Window Styling */
 window {
-    background: alpha(@surface_container, 0.9);
+    background: alpha(@surface_container, 0.1);
     border-radius: 14px;
     border: 1px solid alpha(@outline_variant, 0.5);
 }
@@ -105,9 +105,15 @@ button:active {
 
 /* Search Entry */
 entry {
-    background: @surface_container_high;
+    background: alpha(@surface_container_high, 0.2);
     border: 1px solid @outline_variant;
     border-radius: 8px;
+    border-style: none;
+    border-bottom-style: solid;
+    border-top-style: solid;
+    border-bottom-color: alpha(@primary_fixed, 0.15);
+    border-top-color: alpha(@primary_fixed, 0.45);
+    border-width: 1px;
     padding: 8px 12px;
     margin: 12px 16px 8px 16px;
     color: @on_surface;
@@ -117,7 +123,7 @@ entry {
 }
 
 entry:focus {
-    background: @surface_container_highest;
+    background: alpha(@surface_container_high, 0.2);
     border-color: @primary;
     box-shadow: 0 0 0 3px alpha(@primary, 0.15);
 }
@@ -141,10 +147,18 @@ scrolledwindow viewport {
 /* Network List Items */
 button.network-button {
     background: transparent;
-    border: none;
+    margin: 8px 12px;
     border-radius: 8px;
+    border-style: none;
+    border-bottom-style: solid;
+    border-top-style: solid;
+    border-bottom-color: alpha(@primary_fixed, 0.35);
+    border-top-color: alpha(@primary_fixed, 0.75);
+    border-left-color: alpha(@primary_fixed, 0.55);
+    border-right-color: alpha(@primary_fixed, 0.55);
+    border-width: 1px;
+
     padding: 10px 16px;
-    margin: 1px 8px;
     transition: background 150ms ease;
 }
 
@@ -192,7 +206,17 @@ label.section-header {
 
 /* Connected Network Indicator */
 button.connected {
-    background: alpha(@primary, 0.12);
+    margin: 8px 12px;
+    background: alpha(@primary, 0.2);
+    border-radius: 8px;
+    border-style: none;
+    border-bottom-style: solid;
+    border-top-style: solid;
+    border-bottom-color: alpha(@primary_fixed, 0.35);
+    border-top-color: alpha(@primary_fixed, 0.75);
+    border-left-color: alpha(@primary_fixed, 0.55);
+    border-right-color: alpha(@primary_fixed, 0.55);
+    border-width: 1px;
 }
 
 button.connected:hover {
@@ -213,14 +237,17 @@ image.lock-icon {
 
 /* Settings Button at Bottom */
 button.settings-button {
-    background: transparent;
-    border: none;
-    border-top: 1px solid @outline_variant;
-    border-radius: 0 0 14px 14px;
+    background: alpha(@surface_container_high, 0.2);
+    border-radius: 8px;
+    border-style: none;
+    border-bottom-style: solid;
+    border-top-style: solid;
+    border-color: alpha(@primary_fixed, 0.45);
+    border-width: 1px;
     padding: 12px 16px;
     color: @on_surface;
     font-size: 13px;
-    margin: 8px 0 0 0;
+    margin: 0px 0px 10px 0px;
 }
 
 button.settings-button:hover {
@@ -240,7 +267,7 @@ scrollbar {
 scrollbar slider {
     background: alpha(@on_surface, 0.2);
     border-radius: 10px;
-    min-width: 6px;
+    min-width: 0px;
     margin: 2px;
 }
 
