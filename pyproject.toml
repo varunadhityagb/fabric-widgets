@@ -1,0 +1,12 @@
+[project]
+name = "widgets"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fabric",
+]
+
+[tool.uv.sources]
+fabric = { git = "https://github.com/Fabric-Development/fabric.git", rev = "b39f8ffc41852aafc653fb84191311443a3a40cd" }

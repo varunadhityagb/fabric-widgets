@@ -1,0 +1,12 @@
+* fabric-widgets
+
+This repository contains my custom waybar widgets
+
+
+| Calendar Menu              | Wifi Menu              | Volume Menu              |
+|----------------------------+------------------------+--------------------------|
+| [[file:./assets/calendar.png]] | [[file:./assets/wifi.png]] | [[file:./assets/volume.png]] |
+
+| Power Menu              | Bluetooth Menu              |
+|-------------------------+-----------------------------|
+| [[file:./assets/power.png]] | [[file:./assets/bluetooth.png]] |
