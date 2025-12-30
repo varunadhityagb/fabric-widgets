@@ -34,11 +34,13 @@ class CalendarPopup(Window):
             style_classes=["card-header"],
         )
 
-        header.add(Button(
-            child=Image(icon_name="go-previous-symbolic", size=16),
-            style_classes=["calendar-nav-button"],
-            on_clicked=lambda *_: self.prev_month(),
-        ))
+        header.add(
+            Button(
+                child=Image(icon_name="go-previous-symbolic", size=16),
+                style_classes=["calendar-nav-button"],
+                on_clicked=lambda *_: self.prev_month(),
+            )
+        )
 
         self.month_label = Label(
             label=now.strftime("%B %Y"),
@@ -48,11 +50,13 @@ class CalendarPopup(Window):
         )
         header.add(self.month_label)
 
-        header.add(Button(
-            child=Image(icon_name="go-next-symbolic", size=16),
-            style_classes=["calendar-nav-button"],
-            on_clicked=lambda *_: self.next_month(),
-        ))
+        header.add(
+            Button(
+                child=Image(icon_name="go-next-symbolic", size=16),
+                style_classes=["calendar-nav-button"],
+                on_clicked=lambda *_: self.next_month(),
+            )
+        )
 
         # ───────── Viewport (dynamic only) ─────────
         self.viewport = Box(
@@ -100,12 +104,14 @@ class CalendarPopup(Window):
         )
 
         for name in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]:
-            header_row.add(Label(
-                label=name,
-                style_classes=["calendar-day-header"],
-                h_expand=True,
-                h_align="center",
-            ))
+            header_row.add(
+                Label(
+                    label=name,
+                    style_classes=["calendar-day-header"],
+                    h_expand=True,
+                    h_align="center",
+                )
+            )
 
         self.viewport.add(header_row)
 
@@ -121,27 +127,31 @@ class CalendarPopup(Window):
 
             for day in week:
                 if day == 0:
-                    row.add(Label(
-                        label="",
-                        style_classes=["calendar-day", "calendar-day-empty"],
-                        h_expand=True,
-                        h_align="center",
-                    ))
+                    row.add(
+                        Label(
+                            label="",
+                            style_classes=["calendar-day", "calendar-day-empty"],
+                            h_expand=True,
+                            h_align="center",
+                        )
+                    )
                 else:
                     classes = ["calendar-day"]
                     if (
-                        day == now.day and
-                        self.current_month == now.month and
-                        self.current_year == now.year
+                        day == now.day
+                        and self.current_month == now.month
+                        and self.current_year == now.year
                     ):
                         classes.append("calendar-day-today")
 
-                    row.add(Label(
-                        label=str(day),
-                        style_classes=classes,
-                        h_expand=True,
-                        h_align="center",
-                    ))
+                    row.add(
+                        Label(
+                            label=str(day),
+                            style_classes=classes,
+                            h_expand=True,
+                            h_align="center",
+                        )
+                    )
 
             self.viewport.add(row)
 

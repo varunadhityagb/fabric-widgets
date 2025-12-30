@@ -1,9 +1,4 @@
-/*
-* Bluetooth Menu CSS
-* Using Matugen Generated Colors
-*/
-
-@import "/home/varunadhityagb/dotfiles/.config/waybar/colors.css";
+@import "../colors.css";
 
 /* Main Window Styling */
 window {
