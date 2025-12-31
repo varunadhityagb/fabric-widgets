@@ -1,17 +1,15 @@
 @import "../colors.css";
 
-/* Main Window Styling */
+/* Main Window Styling - macOS Vibrancy Style */
 window {
     padding: 16px;
     margin: 8px 12px;
-    background: alpha(@surface_contianer, 0.2);
-    border-radius: 8px;
-    border-style: none;
-    border-bottom-style: solid;
-    border-top-style: solid;
-    border-bottom-color: alpha(@primary_fixed, 0.35);
-    border-top-color: alpha(@primary_fixed, 0.75);
-    border-width: 1px;
+    background: alpha(@surface_container, 0.85);
+    border-radius: 16px;
+    border: 1px solid alpha(@outline_variant, 0.3);
+    box-shadow:
+        0 8px 32px alpha(black, 0.12),
+        0 2px 8px alpha(black, 0.08);
     min-width: 340px;
 }
 
@@ -23,7 +21,7 @@ box {
 /* Bluetooth Header Section */
 box.bluetooth-header {
     padding: 14px 16px 10px 16px;
-    border-bottom: 1px solid @outline_variant;
+    border-bottom: 1px solid alpha(@outline_variant, 0.2);
 }
 
 /* Bluetooth Header Label */
@@ -56,32 +54,41 @@ button.bluetooth-toggle-button:hover {
     background: transparent;
 }
 
-/* Bluetooth Toggle Switch Background */
+/* Bluetooth Toggle Switch Background - macOS Style */
 box.bluetooth-toggle-switch {
-    background: @surface_container_highest;
+    background: alpha(@surface_container_highest, 0.8);
     border-radius: 14px;
     min-height: 28px;
     min-width: 50px;
     padding: 2px;
-    transition: background 200ms ease;
+    transition: background 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid alpha(@outline_variant, 0.2);
 }
 
 box.bluetooth-toggle-switch.on {
     background: @primary;
+    border-color: alpha(@primary, 0.5);
+    box-shadow: 0 2px 8px alpha(@primary, 0.25);
 }
 
 box.bluetooth-toggle-switch.off {
-    background: @surface_container_highest;
+    background: alpha(@surface_container_highest, 0.6);
 }
 
 /* Bluetooth Toggle Indicator (the sliding circle) */
 box.bluetooth-toggle-indicator {
-    background: @on_primary;
+    background: linear-gradient(
+        to bottom,
+        alpha(white, 0.98),
+        alpha(white, 0.92)
+    );
     border-radius: 12px;
     min-height: 24px;
     min-width: 24px;
-    transition: margin 200ms ease;
+    transition: margin 200ms cubic-bezier(0.4, 0, 0.2, 1);
     margin-left: 0px;
+    border: 1px solid alpha(@outline_variant, 0.15);
+    box-shadow: 0 2px 4px alpha(black, 0.12);
 }
 
 box.bluetooth-toggle-indicator.on {
@@ -92,51 +99,45 @@ box.bluetooth-toggle-indicator.off {
     margin-left: 0px;
 }
 
-/* All Buttons Default */
+/* All Buttons Default - macOS Material Style */
 button {
-    background: transparent;
-    border-radius: 8px;
-    border-style: none;
-    border-bottom-style: solid;
-    border-top-style: solid;
-    border-bottom-color: alpha(@primary_fixed, 0.15);
-    border-top-color: alpha(@primary_fixed, 0.45);
-    border-width: 1px;
+    background: alpha(@surface_container_high, 0.4);
+    border-radius: 10px;
+    border: 1px solid alpha(@outline_variant, 0.2);
     padding: 6px 12px;
     font-size: 13px;
     color: @on_surface;
-    transition: all 150ms ease;
+    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 1px 3px alpha(black, 0.05);
 }
 
 button:hover {
-    background: alpha(@on_surface, 0.08);
+    background: alpha(@surface_container_highest, 0.6);
+    border-color: alpha(@outline_variant, 0.3);
+    box-shadow: 0 2px 6px alpha(black, 0.08);
 }
 
 button:active {
     background: alpha(@on_surface, 0.12);
+    box-shadow: 0 1px 2px alpha(black, 0.08);
 }
 
-/* Search Entry */
+/* Search Entry - macOS Style */
 entry {
-    background: alpha(@surface_container_high, 0.2);
-    border: 1px solid @outline_variant;
-    border-radius: 8px;
-    border-style: none;
-    border-bottom-style: solid;
-    border-top-style: solid;
-    border-bottom-color: alpha(@primary_fixed, 0.15);
-    border-top-color: alpha(@primary_fixed, 0.45);
-    border-width: 1px;
+    background: alpha(@surface_container_high, 0.5);
+    border: 1px solid alpha(@outline_variant, 0.25);
+    border-radius: 10px;
     padding: 8px 12px;
     margin: 12px 16px 8px 16px;
     color: @on_surface;
     font-size: 13px;
     caret-color: @primary;
     min-height: 32px;
+    transition: all 150ms ease;
 }
 
 entry:focus {
-    background: alpha(@surface_container_high, 0.2);
+    background: alpha(@surface_container_high, 0.65);
     border-color: @primary;
     box-shadow: 0 0 0 3px alpha(@primary, 0.15);
 }
@@ -157,23 +158,20 @@ scrolledwindow viewport {
     background: transparent;
 }
 
-/* Device List Items */
+/* Device List Items - macOS Card Style */
 button.device-button {
-    background: transparent;
-    border-radius: 8px;
-    border-style: none;
-    border-bottom-style: solid;
-    border-top-style: solid;
-    border-bottom-color: alpha(@primary_fixed, 0.15);
-    border-top-color: alpha(@primary_fixed, 0.45);
-    border-width: 1px;
+    background: alpha(@surface_container_high, 0.4);
+    border-radius: 10px;
+    border: 1px solid alpha(@outline_variant, 0.2);
     padding: 10px 16px;
-    margin: 1px 8px;
-    transition: background 150ms ease;
+    margin: 2px 8px;
+    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 button.device-button:hover {
-    background: alpha(@on_surface, 0.08);
+    background: alpha(@surface_container_highest, 0.6);
+    border-color: alpha(@outline_variant, 0.3);
+    box-shadow: 0 2px 6px alpha(black, 0.06);
 }
 
 button.device-button:active {
@@ -211,6 +209,7 @@ label.device-status {
     color: @on_surface_variant;
     font-size: 12px;
     margin-top: 2px;
+    opacity: 0.8;
 }
 
 /* Section Headers */
@@ -220,15 +219,19 @@ label.section-header {
     font-weight: 600;
     padding: 16px 16px 6px 16px;
     margin-top: 4px;
+    opacity: 0.85;
 }
 
-/* Connected Device Indicator */
+/* Connected Device Indicator - Enhanced */
 button.connected {
-    background: alpha(@primary, 0.12);
+    background: alpha(@primary, 0.15);
+    border-color: alpha(@primary, 0.4);
 }
 
 button.connected:hover {
-    background: alpha(@primary, 0.18);
+    background: alpha(@primary, 0.22);
+    border-color: alpha(@primary, 0.5);
+    box-shadow: 0 2px 8px alpha(@primary, 0.15);
 }
 
 label.connected {
@@ -238,32 +241,32 @@ label.connected {
 
 image.connected {
     color: @primary;
+    opacity: 1;
 }
 
-/* Settings Button at Bottom */
+/* Settings Button at Bottom - macOS Action Style */
 button.settings-button {
-    background: alpha(@surface_container_high, 0.2);
-    border-radius: 8px;
-    border-style: none;
-    border-bottom-style: solid;
-    border-top-style: solid;
-    border-color: alpha(@primary_fixed, 0.45);
-    border-width: 1px;
+    background: alpha(@surface_container_high, 0.5);
+    border-radius: 10px;
+    border: 1px solid alpha(@outline_variant, 0.25);
     padding: 12px 16px;
     color: @on_surface;
     font-size: 13px;
-    margin: 0px 0px 10px 0px;
+    margin: 8px 0px 10px 0px;
+    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 button.settings-button:hover {
-    background: alpha(@on_surface, 0.08);
+    background: alpha(@surface_container_highest, 0.7);
+    border-color: alpha(@outline_variant, 0.35);
+    box-shadow: 0 2px 6px alpha(black, 0.08);
 }
 
 button.settings-button:active {
     background: alpha(@on_surface, 0.12);
 }
 
-/* Scrollbar Styling */
+/* Scrollbar Styling - macOS Style */
 scrollbar {
     background: transparent;
     border: none;
@@ -272,8 +275,9 @@ scrollbar {
 scrollbar slider {
     background: alpha(@on_surface, 0.2);
     border-radius: 10px;
-    min-width: 0px;
+    min-width: 6px;
     margin: 2px;
+    transition: background 150ms ease;
 }
 
 scrollbar slider:hover {

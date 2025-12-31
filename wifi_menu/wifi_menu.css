@@ -1,10 +1,13 @@
 @import "../colors.css";
 
-/* Main Window Styling */
+/* Main Window Styling - macOS Vibrancy Style */
 window {
-    background: alpha(@surface_container, 0.1);
-    border-radius: 14px;
-    border: 1px solid alpha(@outline_variant, 0.5);
+    background: alpha(@surface_container, 0.85);
+    border-radius: 16px;
+    border: 1px solid alpha(@outline_variant, 0.3);
+    box-shadow:
+        0 8px 32px alpha(black, 0.12),
+        0 2px 8px alpha(black, 0.08);
 }
 
 /* Main Container */
@@ -15,7 +18,7 @@ box {
 /* WiFi Header Section */
 box.wifi-header {
     padding: 14px 16px 10px 16px;
-    border-bottom: 1px solid @outline_variant;
+    border-bottom: 1px solid alpha(@outline_variant, 0.2);
 }
 
 /* WiFi Header Label */
@@ -48,32 +51,41 @@ button.wifi-toggle-button:hover {
     background: transparent;
 }
 
-/* WiFi Toggle Switch Background */
+/* WiFi Toggle Switch Background - macOS Style */
 box.wifi-toggle-switch {
-    background: @surface_container_highest;
+    background: alpha(@surface_container_highest, 0.8);
     border-radius: 14px;
     min-height: 28px;
     min-width: 50px;
     padding: 2px;
-    transition: background 200ms ease;
+    transition: background 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid alpha(@outline_variant, 0.2);
 }
 
 box.wifi-toggle-switch.on {
     background: @primary;
+    border-color: alpha(@primary, 0.5);
+    box-shadow: 0 2px 8px alpha(@primary, 0.25);
 }
 
 box.wifi-toggle-switch.off {
-    background: @surface_container_highest;
+    background: alpha(@surface_container_highest, 0.6);
 }
 
 /* WiFi Toggle Indicator (the sliding circle) */
 box.wifi-toggle-indicator {
-    background: @on_primary;
+    background: linear-gradient(
+        to bottom,
+        alpha(white, 0.98),
+        alpha(white, 0.92)
+    );
     border-radius: 12px;
     min-height: 24px;
     min-width: 24px;
-    transition: margin 200ms ease;
+    transition: margin 200ms cubic-bezier(0.4, 0, 0.2, 1);
     margin-left: 0px;
+    border: 1px solid alpha(@outline_variant, 0.15);
+    box-shadow: 0 2px 4px alpha(black, 0.12);
 }
 
 box.wifi-toggle-indicator.on {
@@ -84,46 +96,41 @@ box.wifi-toggle-indicator.off {
     margin-left: 0px;
 }
 
-/* All Buttons Default */
+/* All Buttons Default - macOS Material Style */
 button {
     background: transparent;
     border: none;
-    border-radius: 6px;
+    border-radius: 8px;
     padding: 6px 12px;
     font-size: 13px;
     color: @on_surface;
-    transition: all 150ms ease;
+    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 button:hover {
-    background: alpha(@on_surface, 0.08);
+    background: alpha(@surface_container_highest, 0.6);
 }
 
 button:active {
     background: alpha(@on_surface, 0.12);
 }
 
-/* Search Entry */
+/* Search Entry - macOS Style */
 entry {
-    background: alpha(@surface_container_high, 0.2);
-    border: 1px solid @outline_variant;
-    border-radius: 8px;
-    border-style: none;
-    border-bottom-style: solid;
-    border-top-style: solid;
-    border-bottom-color: alpha(@primary_fixed, 0.15);
-    border-top-color: alpha(@primary_fixed, 0.45);
-    border-width: 1px;
+    background: alpha(@surface_container_high, 0.5);
+    border: 1px solid alpha(@outline_variant, 0.25);
+    border-radius: 10px;
     padding: 8px 12px;
     margin: 12px 16px 8px 16px;
     color: @on_surface;
     font-size: 13px;
     caret-color: @primary;
     min-height: 32px;
+    transition: all 150ms ease;
 }
 
 entry:focus {
-    background: alpha(@surface_container_high, 0.2);
+    background: alpha(@surface_container_high, 0.65);
     border-color: @primary;
     box-shadow: 0 0 0 3px alpha(@primary, 0.15);
 }
@@ -144,26 +151,20 @@ scrolledwindow viewport {
     background: transparent;
 }
 
-/* Network List Items */
+/* Network List Items - macOS Card Style */
 button.network-button {
-    background: transparent;
-    margin: 8px 12px;
-    border-radius: 8px;
-    border-style: none;
-    border-bottom-style: solid;
-    border-top-style: solid;
-    border-bottom-color: alpha(@primary_fixed, 0.35);
-    border-top-color: alpha(@primary_fixed, 0.75);
-    border-left-color: alpha(@primary_fixed, 0.55);
-    border-right-color: alpha(@primary_fixed, 0.55);
-    border-width: 1px;
-
+    background: alpha(@surface_container_high, 0.4);
+    margin: 2px 8px;
+    border-radius: 10px;
+    border: 1px solid alpha(@outline_variant, 0.2);
     padding: 10px 16px;
-    transition: background 150ms ease;
+    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 button.network-button:hover {
-    background: alpha(@on_surface, 0.08);
+    background: alpha(@surface_container_highest, 0.6);
+    border-color: alpha(@outline_variant, 0.3);
+    box-shadow: 0 2px 6px alpha(black, 0.06);
 }
 
 button.network-button:active {
@@ -193,6 +194,7 @@ label.network-label {
 label.network-strength {
     color: @on_surface_variant;
     font-size: 12px;
+    opacity: 0.8;
 }
 
 /* Section Headers */
@@ -202,25 +204,21 @@ label.section-header {
     font-weight: 600;
     padding: 16px 16px 6px 16px;
     margin-top: 4px;
+    opacity: 0.85;
 }
 
-/* Connected Network Indicator */
+/* Connected Network Indicator - Enhanced */
 button.connected {
-    margin: 8px 12px;
-    background: alpha(@primary, 0.2);
-    border-radius: 8px;
-    border-style: none;
-    border-bottom-style: solid;
-    border-top-style: solid;
-    border-bottom-color: alpha(@primary_fixed, 0.35);
-    border-top-color: alpha(@primary_fixed, 0.75);
-    border-left-color: alpha(@primary_fixed, 0.55);
-    border-right-color: alpha(@primary_fixed, 0.55);
-    border-width: 1px;
+    margin: 2px 8px;
+    background: alpha(@primary, 0.15);
+    border-radius: 10px;
+    border: 1px solid alpha(@primary, 0.4);
 }
 
 button.connected:hover {
-    background: alpha(@primary, 0.18);
+    background: alpha(@primary, 0.22);
+    border-color: alpha(@primary, 0.5);
+    box-shadow: 0 2px 8px alpha(@primary, 0.15);
 }
 
 label.connected {
@@ -235,30 +233,31 @@ image.lock-icon {
     margin-left: 4px;
 }
 
-/* Settings Button at Bottom */
+/* Settings Button at Bottom - macOS Action Style */
 button.settings-button {
-    background: alpha(@surface_container_high, 0.2);
-    border-radius: 8px;
-    border-style: none;
-    border-bottom-style: solid;
-    border-top-style: solid;
-    border-color: alpha(@primary_fixed, 0.45);
-    border-width: 1px;
+    background: alpha(@surface_container_high, 0.5);
+    border-radius: 10px;
+    border: 1px solid alpha(@outline_variant, 0.25);
     padding: 12px 16px;
     color: @on_surface;
     font-size: 13px;
-    margin: 0px 0px 10px 0px;
+    margin: 8px 0px 10px 0px;
+    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 1px 3px alpha(black, 0.05);
 }
 
 button.settings-button:hover {
-    background: alpha(@on_surface, 0.08);
+    background: alpha(@surface_container_highest, 0.7);
+    border-color: alpha(@outline_variant, 0.35);
+    box-shadow: 0 2px 6px alpha(black, 0.08);
 }
 
 button.settings-button:active {
     background: alpha(@on_surface, 0.12);
+    box-shadow: 0 1px 2px alpha(black, 0.08);
 }
 
-/* Scrollbar Styling */
+/* Scrollbar Styling - macOS Style */
 scrollbar {
     background: transparent;
     border: none;
@@ -267,8 +266,9 @@ scrollbar {
 scrollbar slider {
     background: alpha(@on_surface, 0.2);
     border-radius: 10px;
-    min-width: 0px;
+    min-width: 6px;
     margin: 2px;
+    transition: background 150ms ease;
 }
 
 scrollbar slider:hover {
@@ -284,13 +284,14 @@ image.chevron {
     opacity: 0.5;
 }
 
-/* Password Dialog */
+/* Password Dialog - macOS Modal Style */
 box.password-dialog {
     padding: 16px;
     margin: 8px 16px;
-    background: alpha(@surface_container_high, 0.98);
+    background: alpha(@surface_container_high, 0.95);
     border-radius: 12px;
-    border: 1px solid @outline_variant;
+    border: 1px solid alpha(@outline_variant, 0.3);
+    box-shadow: 0 4px 16px alpha(black, 0.15);
 }
 
 label.dialog-title {
@@ -300,26 +301,31 @@ label.dialog-title {
     padding: 0 0 8px 0;
 }
 
-/* Connect Button in Dialog */
+/* Connect Button in Dialog - macOS Primary Action */
 button.connect-button {
     background: @primary;
     color: @on_primary;
     font-weight: 500;
     padding: 8px 16px;
     border-radius: 8px;
+    border: none;
+    box-shadow: 0 2px 6px alpha(@primary, 0.3);
+    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 button.connect-button:hover {
-    background: @primary_container;
+    background: @primary;
+    box-shadow: 0 3px 10px alpha(@primary, 0.4);
 }
 
 button.connect-button:active {
-    background: @primary_container;
+    background: @primary;
+    box-shadow: 0 2px 4px alpha(@primary, 0.35);
 }
 
 /* Entry fields in dialogs */
 box.password-dialog entry {
     margin: 4px 0;
-    background: @surface_container_highest;
-    border: 1px solid @outline;
+    background: alpha(@surface_container_highest, 0.8);
+    border: 1px solid alpha(@outline, 0.3);
 }

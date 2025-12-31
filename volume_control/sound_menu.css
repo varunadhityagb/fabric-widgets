@@ -1,17 +1,15 @@
 @import "../colors.css";
 
-/* Main Window Styling */
+/* Main Window Styling - macOS Vibrancy Style */
 window {
     padding: 16px;
     margin: 8px 12px;
-    background: alpha(@surface_contianer, 0.2);
-    border-radius: 8px;
-    border-style: none;
-    border-bottom-style: solid;
-    border-top-style: solid;
-    border-bottom-color: alpha(@primary_fixed, 0.35);
-    border-top-color: alpha(@primary_fixed, 0.75);
-    border-width: 1px;
+    background: alpha(@surface_container, 0.85);
+    border-radius: 16px;
+    border: 1px solid alpha(@outline_variant, 0.3);
+    box-shadow:
+        0 8px 32px alpha(black, 0.12),
+        0 2px 8px alpha(black, 0.08);
 }
 
 /* Main Container */
@@ -22,7 +20,7 @@ box {
 /* Sound Header Section */
 box.sound-header {
     padding: 14px 16px 10px 16px;
-    border-bottom: 1px solid @outline_variant;
+    border-bottom: 1px solid alpha(@outline_variant, 0.2);
 }
 
 /* Sound Header Label */
@@ -39,26 +37,22 @@ label.device-name {
     font-size: 12px;
     font-weight: 400;
     padding: 4px 16px 12px 16px;
+    opacity: 0.75;
 }
 
-/* Control Section */
+/* Control Section - macOS Card Style */
 box.control-section {
     padding: 16px;
     margin: 8px 12px;
-    background: alpha(@surface_container_high, 0.2);
-    border-style: none;
-    border-bottom-style: solid;
-    border-top-style: solid;
-    border-bottom-color: alpha(@primary_fixed, 0.15);
-    border-top-color: alpha(@primary_fixed, 0.45);
-    border-width: 1px;
-    box-shadow: 0px 0px 3px rgba(0, 0, 0, 0.34);
-    border-radius: 8px;
+    background: alpha(@surface_container_high, 0.6);
+    border-radius: 12px;
+    border: 1px solid alpha(@outline_variant, 0.2);
+    box-shadow: 0 2px 8px alpha(black, 0.06);
 }
 
 /* Section Icon */
 image.section-icon {
-    opacity: 0.8;
+    opacity: 0.9;
     color: @on_surface;
 }
 
@@ -73,17 +67,18 @@ label.section-label {
 label.volume-percentage {
     color: @on_surface_variant;
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
+    opacity: 0.8;
 }
 
-/* Volume Slider */
+/* Volume Slider - macOS Style */
 scale {
     min-height: 6px;
     margin: 4px 0;
 }
 
 scale trough {
-    background: alpha(@on_surface, 0.2);
+    background: alpha(@on_surface, 0.15);
     border-radius: 3px;
     min-height: 6px;
 }
@@ -94,20 +89,26 @@ scale highlight {
 }
 
 scale slider {
-    background: @on_primary;
+    background: linear-gradient(
+        to bottom,
+        alpha(white, 0.95),
+        alpha(white, 0.85)
+    );
     border-radius: 50%;
     min-width: 20px;
     min-height: 20px;
     margin: -7px;
-    box-shadow: 0 2px 4px @shadow;
+    border: 1px solid alpha(@outline_variant, 0.3);
+    box-shadow: 0 2px 6px alpha(black, 0.15);
 }
 
 scale slider:hover {
-    box-shadow: 0 2px 6px @shadow;
+    background: white;
+    box-shadow: 0 3px 8px alpha(black, 0.18);
 }
 
 scale slider:active {
-    box-shadow: 0 2px 8px @shadow;
+    box-shadow: 0 2px 4px alpha(black, 0.2);
 }
 
 /* Mixer Header */
@@ -116,6 +117,7 @@ label.mixer-header {
     font-size: 11px;
     font-weight: 600;
     padding: 12px 16px 4px 16px;
+    opacity: 0.85;
 }
 
 /* Scrolled Window for Mixers */
@@ -129,7 +131,7 @@ scrolledwindow viewport {
     background: transparent;
 }
 
-/* Scrollbar Styling */
+/* Scrollbar Styling - macOS Style */
 scrollbar {
     background: transparent;
     border: none;
@@ -140,6 +142,7 @@ scrollbar slider {
     border-radius: 10px;
     min-width: 6px;
     margin: 2px;
+    transition: background 150ms ease;
 }
 
 scrollbar slider:hover {
@@ -150,19 +153,20 @@ scrollbar slider:active {
     background: alpha(@on_surface, 0.4);
 }
 
-/* App Mixer Container */
+/* App Mixer Container - macOS Card Style */
 box.app-mixer {
     padding: 12px 16px;
     margin: 4px 12px;
-    background: alpha(@surface_container_high, 0.2);
-    border-style: none;
-    border-bottom-style: solid;
-    border-top-style: solid;
-    border-bottom-color: alpha(@primary_fixed, 0.15);
-    border-top-color: alpha(@primary_fixed, 0.45);
-    border-width: 1px;
-    box-shadow: 0px 0px 3px rgba(0, 0, 0, 0.34);
-    border-radius: 8px;
+    background: alpha(@surface_container_high, 0.5);
+    border-radius: 10px;
+    border: 1px solid alpha(@outline_variant, 0.2);
+    box-shadow: 0 1px 4px alpha(black, 0.05);
+    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+box.app-mixer:hover {
+    background: alpha(@surface_container_highest, 0.6);
+    box-shadow: 0 2px 6px alpha(black, 0.08);
 }
 
 /* App Icon */
@@ -183,29 +187,31 @@ label.app-volume-percentage {
     color: @on_surface_variant;
     font-size: 11px;
     font-weight: 500;
+    opacity: 0.8;
 }
 
-/* Settings Button at Bottom */
+/* Settings Button at Bottom - macOS Action Style */
 button.settings-button {
-    background: alpha(@surface_container_high, 0.2);
-    border-radius: 8px;
-    border-style: none;
-    border-bottom-style: solid;
-    border-top-style: solid;
-    border-color: alpha(@primary_fixed, 0.45);
-    border-width: 1px;
+    background: alpha(@surface_container_high, 0.5);
+    border-radius: 10px;
+    border: 1px solid alpha(@outline_variant, 0.25);
     padding: 12px 16px;
     color: @on_surface;
     font-size: 13px;
     margin: 8px 0px 10px 0px;
+    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 1px 3px alpha(black, 0.05);
 }
 
 button.settings-button:hover {
-    background: alpha(@on_surface, 0.08);
+    background: alpha(@surface_container_highest, 0.7);
+    border-color: alpha(@outline_variant, 0.35);
+    box-shadow: 0 2px 6px alpha(black, 0.08);
 }
 
 button.settings-button:active {
     background: alpha(@on_surface, 0.12);
+    box-shadow: 0 1px 2px alpha(black, 0.08);
 }
 
 /* General Label Styling */
